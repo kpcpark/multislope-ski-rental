@@ -1,0 +1,264 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, proof-free specification, exact Python verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "Multislope Ski Rental and Finite-Universe Online Bidding: Randomized Convergence Rate, Level-Bidding Characterization, and Spectral Structure"
+version: "1.0.0"
+date-released: "2026-12-11"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+    orcid: "https://orcid.org/0009-0003-8085-8815"
+license: MIT
+doi: "10.5281/zenodo.25092177"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25092177"
+    description: "Zenodo archival Version DOI (v1.0.0)"
+  - type: doi
+    value: "10.5281/zenodo.25092176"
+    description: "Zenodo Concept DOI (always resolves to latest version)"
+repository-code: "https://github.com/kpcpark/multislope-ski-rental"
+url: "https://doi.org/10.5281/zenodo.25092176"
+keywords:
+  - multislope ski rental
+  - online bidding
+  - randomized online algorithms
+  - competitive analysis
+  - Yao minimax principle
+  - power-down strategies
+  - Catalan tables
+  - Perron-Frobenius spectral radius
+  - Collatz-Wielandt theorem
+  - formal verification
+  - Lean 4
+  - Mathlib4
+references:
+  - type: article
+    title: "Multislope Ski Rental: The Deterministic Ratio Tends to 4, and How Fast"
+    authors:
+      - family-names: "Meng"
+        given-names: "Tylor"
+    year: 2026
+    doi: "10.48550/arXiv.2612.13287"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.13287v1"
+    url: "https://arxiv.org/abs/2612.13287"
+  - type: article
+    title: "Competitive snoopy caching"
+    authors:
+      - family-names: "Karlin"
+        given-names: "Anna R."
+      - family-names: "Manasse"
+        given-names: "Mark S."
+      - family-names: "Rudolph"
+        given-names: "Larry"
+      - family-names: "Sleator"
+        given-names: "Daniel Dominic"
+    journal: "Algorithmica"
+    volume: 3
+    issue: 1
+    start: 79
+    end: 119
+    year: 1988
+    doi: "10.1007/BF01762111"
+  - type: article
+    title: "Competitive randomized algorithms for nonuniform problems"
+    authors:
+      - family-names: "Karlin"
+        given-names: "Anna R."
+      - family-names: "Manasse"
+        given-names: "Mark S."
+      - family-names: "McGeoch"
+        given-names: "Lyle A."
+      - family-names: "Owicki"
+        given-names: "Susan"
+    journal: "Algorithmica"
+    volume: 11
+    issue: 6
+    start: 542
+    end: 571
+    year: 1994
+    doi: "10.1007/BF01189993"
+  - type: article
+    title: "On Capital Investment"
+    authors:
+      - family-names: "Azar"
+        given-names: "Yossi"
+      - family-names: "Bartal"
+        given-names: "Yair"
+      - family-names: "Feuerstein"
+        given-names: "Esteban"
+      - family-names: "Fiat"
+        given-names: "Amos"
+      - family-names: "Leonardi"
+        given-names: "Stefano"
+      - family-names: "Rosén"
+        given-names: "Adi"
+    journal: "Algorithmica"
+    volume: 25
+    issue: 1
+    start: 22
+    end: 36
+    year: 1999
+    doi: "10.1007/PL00009273"
+  - type: article
+    title: "Nearly optimal strategies for special cases of on-line capital investment"
+    authors:
+      - family-names: "Damaschke"
+        given-names: "Peter"
+    journal: "Theoretical Computer Science"
+    volume: 302
+    issue: "1-3"
+    start: 35
+    end: 44
+    year: 2003
+    doi: "10.1016/S0304-3975(02)00727-2"
+  - type: article
+    title: "Incremental Medians via Online Bidding"
+    authors:
+      - family-names: "Chrobak"
+        given-names: "Marek"
+      - family-names: "Kenyon"
+        given-names: "Claire"
+      - family-names: "Noga"
+        given-names: "John"
+      - family-names: "Young"
+        given-names: "Neal E."
+    journal: "Algorithmica"
+    volume: 50
+    issue: 4
+    start: 455
+    end: 478
+    year: 2008
+    doi: "10.1007/s00453-007-9005-x"
+  - type: article
+    title: "Optimal Power-Down Strategies"
+    authors:
+      - family-names: "Augustine"
+        given-names: "John"
+      - family-names: "Irani"
+        given-names: "Sandy"
+      - family-names: "Swamy"
+        given-names: "Chaitanya"
+    journal: "SIAM Journal on Computing"
+    volume: 37
+    issue: 5
+    start: 1499
+    end: 1516
+    year: 2008
+    doi: "10.1137/060655106"
+  - type: article
+    title: "Rent, Lease, or Buy: Randomized Algorithms for Multislope Ski Rental"
+    authors:
+      - family-names: "Lotker"
+        given-names: "Zvi"
+      - family-names: "Patt-Shamir"
+        given-names: "Boaz"
+      - family-names: "Rawitz"
+        given-names: "Dror"
+    journal: "SIAM Journal on Discrete Mathematics"
+    volume: 26
+    issue: 2
+    start: 718
+    end: 736
+    year: 2012
+    doi: "10.1137/100794018"
+  - type: article
+    title: "Non-additive two-option ski rental"
+    authors:
+      - family-names: "Levi"
+        given-names: "Amir"
+      - family-names: "Patt-Shamir"
+        given-names: "Boaz"
+    journal: "Theoretical Computer Science"
+    volume: 584
+    start: 42
+    end: 52
+    year: 2015
+    doi: "10.1016/j.tcs.2015.01.038"
+  - type: article
+    title: "On the best possible competitive ratio for the multislope ski-rental problem"
+    authors:
+      - family-names: "Fujiwara"
+        given-names: "Hiroshi"
+      - family-names: "Kitano"
+        given-names: "Takuma"
+      - family-names: "Fujito"
+        given-names: "Toshihiro"
+    journal: "Journal of Combinatorial Optimization"
+    volume: 31
+    issue: 2
+    start: 463
+    end: 490
+    year: 2016
+    doi: "10.1007/s10878-014-9762-9"
+  - type: conference-paper
+    title: "Online Lower Bounds via Duality"
+    authors:
+      - family-names: "Azar"
+        given-names: "Yossi"
+      - family-names: "Cohen"
+        given-names: "Ilan Reuven"
+      - family-names: "Roytman"
+        given-names: "Alan"
+    collection-title: "Proceedings of the 28th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2017)"
+    start: 1038
+    end: 1050
+    year: 2017
+    doi: "10.1137/1.9781611974782.66"
+  - type: conference-paper
+    title: "Probabilistic computations: Toward a unified measure of complexity"
+    authors:
+      - family-names: "Yao"
+        given-names: "Andrew Chi-Chih"
+    collection-title: "Proceedings of the 18th Annual IEEE Symposium on Foundations of Computer Science (FOCS 1977)"
+    start: 222
+    end: 227
+    year: 1977
+    doi: "10.1109/SFCS.1977.24"
+  - type: article
+    title: "Einschließungssatz für die charakteristischen Zahlen von Matrizen"
+    authors:
+      - family-names: "Collatz"
+        given-names: "Lothar"
+    journal: "Mathematische Zeitschrift"
+    volume: 48
+    start: 221
+    end: 226
+    year: 1942
+    doi: "10.1007/BF01180013"
+  - type: article
+    title: "Unzerlegbare, nicht negative Matrizen"
+    authors:
+      - family-names: "Wielandt"
+        given-names: "Helmut"
+    journal: "Mathematische Zeitschrift"
+    volume: 52
+    start: 642
+    end: 648
+    year: 1950
+    doi: "10.1007/BF02230720"
+  - type: conference-paper
+    title: "The Lean 4 Theorem Prover and Programming Language"
+    authors:
+      - family-names: "de Moura"
+        given-names: "Leonardo"
+      - family-names: "Ullrich"
+        given-names: "Sebastian"
+    collection-title: "Automated Deduction - CADE 28"
+    start: 625
+    end: 635
+    year: 2021
+    doi: "10.1007/978-3-030-79876-5_37"
+  - type: conference-paper
+    title: "The Lean Mathematical Library"
+    authors:
+      - name: "The mathlib Community"
+    collection-title: "Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)"
+    start: 367
+    end: 381
+    year: 2020
+    doi: "10.1145/3372885.3373824"

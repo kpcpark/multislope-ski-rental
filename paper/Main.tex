@@ -1,0 +1,1034 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\emergencystretch=2.2em
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Multislope Ski Rental and Finite-Universe Online Bidding: Randomized Convergence Rate, Level-Bidding Characterization, and Spectral Structure},
+  pdfauthor={Yoon-Jong Lee}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tcal}{\mathcal{T}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\OB}{\mathrm{OB}}
+\newcommand{\OBCost}{\mathrm{OBCost}}
+\newcommand{\LBCost}{\mathrm{LBCost}}
+\newcommand{\pd}{\mathrm{pd}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\id}[1]{{\ttfamily\upshape\def\_{\textunderscore\allowbreak}#1}}
+
+\title{Multislope Ski Rental and Finite-Universe Online Bidding:\\
+Randomized Convergence Rate, Level-Bidding Characterization,\\
+and Spectral Structure}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}; ORCID: \url{https://orcid.org/0009-0003-8085-8815}. Archival Zenodo deposit: Concept DOI \url{https://doi.org/10.5281/zenodo.25092176} (v1.0.0: \url{https://doi.org/10.5281/zenodo.25092177}). Standalone Lean~4.36.0 + Mathlib4 formalization, proof-free specification \texttt{MultislopeSki/Statement.lean} (627 lines), line-by-line review guide \texttt{REVIEW\_GUIDE.md}, structured metadata \texttt{formalization.yaml}, and pure-stdlib exact Python verification suite at \url{https://github.com/kpcpark/multislope-ski-rental}.} \\
+  \small Independent Researcher
+}
+
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve the principal open problems in Section~7 of Tylor Meng (\texttt{arXiv:\allowbreak 2612.13287v1}, 2026) on non-additive multislope ski rental (MSSR) and finite-universe online bidding. First, we establish the exact two-sided randomized convergence rate: with explicit constants $c_1 = 1/10000$ and $c_2 = 60$, every $n \ge 1$ satisfies $c_1 n^{-2/3} \le e - v_{n+1}^{\mathrm{rand}} \le e - \mathrm{OB}_n^{\mathrm{rand}} \le c_2 n^{-2/3}$, proved via a finite-support 50/50 mixture of rounded \id{PhaseExp} and linear-$\eta$ Abel renewal paired with a quartic $h(t) = t^2(L-t)^2$ Yao-minimax dual. Second, we prove $v_{n+1}^{\mathrm{rand}} = W_n^{\mathrm{rand}} = \mathrm{pd}_{n+1}^{\mathrm{rand}}$ for all $n \ge 1$ (recovering $v_2^{\mathrm{rand}} = e/(e-1)$ and directed power-down transfer) plus an exact $O(n^2)$ forward-DAG unit-flow LP with zero duality gap giving $\mathrm{OB}_1^{\mathrm{rand}} = 1$, $\mathrm{OB}_2^{\mathrm{rand}} = 4/3$, $\mathrm{OB}^{\mathrm{rand}}(\{1,2,4\}) = 3/2$, and strict non-geometric separation $\mathrm{OB}_3^{\mathrm{rand}} \ge 102/67 > 3/2$. Third, we prove $\mathrm{OB}_n = \max_{p \in \mathcal{T}_n}\rho(B_p)$, $\mathrm{OB}_n < \mathrm{OB}_{n+1}$, the lag-1 formula $1 + 2\cos(2\pi/(n+3))$, equality for $1 \le n \le 6$ (59 integer certificates), and strict failure for all $n \ge 7$ with $\mathrm{OB}_{13} > 3$ (7 certificates). Fourth, toward Conjecture~7.1, we prove tree-depth bounds, unsigned 3-term elimination matrices $M_p^{(B)}, M_p^{(C)}$ with $\rho \ge 1$, and a $(1/2)m^{-2/3}$ constant-lag-$K$ gap. All results are verified in Lean~4.36.0 + Mathlib4 (13 modules, 14,030 lines, 367 kernel theorems, zero \id{sorry}, standard axioms only).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In the classical ski-rental problem~\cite{karlin1988,karlin1994}, an online decision maker faces an unknown time horizon $T > 0$ and must choose when to switch from a unit-rate rental option $(0, 1)$ to an outright purchase $(B, 0)$, achieving optimal competitive ratios $2$ deterministically and $e/(e-1)$ randomly. In \emph{multislope ski rental} (MSSR)~\cite{lotker2012,augustine2008,fujiwara2016,meng2026}, the decision maker is offered $k = n + 1$ options $(b_i, r_i)$ with strictly increasing transition fees $0 = b_0 < b_1 < \dots < b_n$ and strictly decreasing ongoing rates $1 = r_0 > r_1 > \dots > r_n \ge 0$. Under the non-additive cost model (equivalent to general power-down systems with triangle-inequality transition costs~\cite{augustine2008,meng2026}), switching to a new option $o_j$ incurs its full buy fee $b_{o_j}$ in addition to accumulated rent.
+
+While the limiting competitive ratios over arbitrarily many options have long been known to be $4$ deterministically and $e$ randomly via connections to online bidding~\cite{chrobak2008,lotker2012,azar2017}, the exact dependence on the number of options $k = n + 1$ remained poorly understood until the recent breakthrough of Meng~\cite{meng2026}. For deterministic algorithms, Meng proved that the worst-case competitive ratio $v_{n+1}$ converges to $4$ with $4 - v_{n+1} = O(n^{-2/3})$ (and $\Omega(1/n)$), established an exact reduction $v_{n+1} = W_n$ to a \emph{level-bidding} game, and characterized $v_{n+1} = 1 + \max_{p \in \Tcal_n} \rho(C_p)$ as the maximum Perron--Frobenius spectral radius over Catalan tables $p \in \Tcal_n$~\cite{meng2026}.
+
+In Section~7 of~\cite{meng2026} (pp.~25--26), Meng highlighted three major open directions:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \textbf{Randomized convergence rate and characterization:} How fast does the randomized competitive ratio $v_{n+1}^{\mathrm{rand}}$ (and the $n$-threshold randomized online bidding ratio $\OB_n^{\mathrm{rand}}$) approach $e$ as $n \to \infty$, and does $v_{n+1}^{\mathrm{rand}}$ admit an exact level-bidding characterization analogous to Theorem~5.4 of~\cite{meng2026}?
+  \item \textbf{Deterministic online bidding over finite universes:} Meng stated without proof that $\OB_n = \max_{m \le n}\max_{p \in \Tcal_m}\rho(B_p)$, observed exact computation giving $\OB_n = 1 + 2\cos(2\pi/(n+3))$ for $n \le 6$, and exhibited a single counterexample $p_7 = (0, 1, 1, 2, 3, 5)$ at $n = 7$ where $\rho(B_{p_7}) > 21/8 > 1 + 2\cos(\pi/5)$~\cite[p.~25]{meng2026}. A complete proof of the spectral formula, strict monotonicity, and the full $n \le 6$ vs.\ $n \ge 7$ dichotomy remained open.
+  \item \textbf{Conjecture~7.1:} Does the deterministic gap satisfy $4 - v_{n+1} = \Theta(n^{-2/3})$ and $4 - \OB_n = \Theta(n^{-2/3})$ across all Catalan tables $p \in \Tcal_n$?
+\end{enumerate}
+
+\subsection{Summary of main results}\label{subsec:summary}
+
+Building directly on the models and definitions of~\cite{meng2026}, we completely resolve (a) and (b) and establish universal structural reductions toward (c), with every theorem machine-checked in Lean~4.36.0 + Mathlib4:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Exact two-sided $\Theta(n^{-2/3})$ randomized convergence rate (Theorem~\ref{thm:main1}, Section~\ref{sec:main1}).}
+  With explicit rational constants $c_1 = \frac{1}{10000}$ and $c_2 = 60$, for \emph{every} integer $n \ge 1$,
+  \[
+    c_1 \, n^{-2/3} \;\le\; e - v_{n+1}^{\mathrm{rand}} \;\le\; e - \OB_n^{\mathrm{rand}} \;\le\; c_2 \, n^{-2/3}.
+  \]
+  Every upper bound is witnessed by an explicit finite-support probability distribution over deterministic MSSR schedules (valid in any measure-theoretic model), while both lower bounds are proved in \emph{Yao-minimax form} against every valid deterministic schedule and bidding sequence (hence ruling out arbitrary Borel probability spaces).
+
+  \item \textbf{Randomized level-bidding characterization, directed power-down transfer, and $O(n^2)$ DAG unit-flow LP (Theorem~\ref{thm:main2}, Section~\ref{sec:main2}).}
+  For every integer $n \ge 1$,
+  \[
+    v_{n+1}^{\mathrm{rand}} \;=\; W_n^{\mathrm{rand}} \;=\; \pd_{n+1}^{\mathrm{rand}},
+  \]
+  resolving the randomized analogue of~\cite[Theorem~5.4]{meng2026}, recovering classical 2-option ski rental $v_2^{\mathrm{rand}} = W_1^{\mathrm{rand}} = e/(e-1)$~\cite{karlin1994}, and transferring identically to general directed (quasi-metric) Augustine--Irani--Swamy power-down systems~\cite{augustine2008}. Furthermore, for every valid $n$-threshold universe $U = \{d_0 < \dots < d_{n-1}\}$, $\OB^{\mathrm{rand}}(U)$ equals both the primal value of an $O(n^2)$-variable forward-DAG unit-flow linear program and its Yao shortest-path dual. This yields $\OB_1^{\mathrm{rand}} = 1$, the exact parametric formula $\OB^{\mathrm{rand}}(\{d_0, d_1\}) = a^2/(a^2-a+1)$ ($a = d_1/d_0$) with unique maximum $\OB_2^{\mathrm{rand}} = 4/3$ at $\{1, 2\}$, the geometric benchmark $\OB^{\mathrm{rand}}(\{1, 2, 4\}) = 3/2$, and strict non-geometric separation already at $n = 3$:
+  \[
+    \OB_3^{\mathrm{rand}} \;\ge\; \OB^{\mathrm{rand}}\!\left(\left\{1, \tfrac{12}{5}, \tfrac{102}{25}\right\}\right) \;=\; \frac{102}{67} \;=\; \frac{3}{2} + \frac{3}{134} \;>\; \frac{3}{2}.
+  \]
+
+  \item \textbf{Complete proof of Meng's deterministic $\OB_n$ spectral theorem and $n \le 6$ vs.\ $n \ge 7$ dichotomy (Theorem~\ref{thm:main3}, Section~\ref{sec:main3}).}
+  For every integer $n \ge 1$, we prove $\OB_n = \max_{p \in \Tcal_n} \rho(B_p)$, strict monotonicity $\OB_n < \OB_{n+1}$, and the closed-form lag-1 spectral formula $\rho(B_{\mathrm{lag\text{-}1},m}) = 1 + 2\cos(\frac{2\pi}{m+3})$. We establish the exact threshold dichotomy:
+  \[
+    \OB_n = 1 + 2\cos\!\left(\frac{2\pi}{n+3}\right) \quad (1 \le n \le 6),
+    \qquad
+    \OB_n > 1 + 2\cos\!\left(\frac{2\pi}{n+3}\right) \quad (\forall n \ge 7),
+  \]
+  together with $\OB_{13} > 3$, closing all $n \ge 13$ in one stroke since $1 + 2\cos(\frac{2\pi}{n+3}) < 3$ for every $n \ge 1$.
+
+  \item \textbf{Universal spectral structure toward Conjecture~7.1 (Theorem~\ref{thm:main4}, Section~\ref{sec:main4}).}
+  For every $m \ge 1$ and every Catalan table $p \in \Tcal_m$ with root-to-leaf depth $L = \depth_p(m-1)$,
+  \[
+    \rho(B_p) \;\le\; 4\cos^2\!\left(\frac{\pi}{L+3}\right)
+    \qquad\text{and}\qquad
+    1 + \rho(C_p) \;\le\; 4\cos^2\!\left(\frac{\pi}{L+4}\right).
+  \]
+  For every $m \ge 2$, $p \in \Tcal_m$, and $R > 1$, we construct explicit unsigned nonnegative 3-term-per-row elimination matrices $M_p^{(B)}(R)$ and $M_p^{(C)}(R)$ whose action on the positive monotone Perron eigenvectors of $B_p$ and $C_p$ satisfies $M_p^{(B)}(\rho(B_p)) x \ge x$ and $M_p^{(C)}(1 + \rho(C_p)) x \ge x$, yielding $1 \le \rho(M_p^{(B)}(\rho(B_p)))$ and $1 \le \rho(M_p^{(C)}(1 + \rho(C_p)))$. Finally, for every constant-lag-$K$ table ($m, K \ge 1$), we prove the sharp uniform spectral gap $4 - \rho(B_{p_{m,K}}) \ge \frac{1}{2} m^{-2/3}$.
+\end{enumerate}
+
+\subsection{Related work}\label{subsec:related}
+
+Our results bridge four lines of literature in online algorithms, combinatorial optimization, nonnegative matrix theory, and formal verification.
+
+\paragraph{Classical ski rental, multislope variants, and capital investment.}
+Rent-or-buy problems originate with Karlin, Manasse, Rudolph, and Sleator~\cite{karlin1988} (deterministic ratio $2$) and Karlin, Manasse, McGeoch, and Owicki~\cite{karlin1994} (randomized ratio $e/(e-1)$), with related multi-option models studied in the Bahncard problem~\cite{fleischer2001} and online capital investment~\cite{azar1999,damaschke2003}. For multislope ski rental with $k$ options, Lotker, Patt-Shamir, and Rawitz~\cite{lotker2012} analyzed additive and non-additive variants and established randomized upper bounds approaching $e$, while Levi and Patt-Shamir~\cite{levi2015} examined non-additive two-option models, Fujiwara, Kitano, and Fujito~\cite{fujiwara2016} investigated exact deterministic ratios for small $k$, and Azar, Cohen, and Roytman~\cite{azar2017} established the randomized lower bound $e$ as $k \to \infty$ via online duality. Meng~\cite{meng2026} resolved the deterministic limit $\sup_k v_k = 4$, proved $4 - v_{n+1} \le O(n^{-2/3})$ and $v_{n+1} = 1 + \max_{p \in \Tcal_n}\rho(C_p)$, refuted the Fujiwara et al.\ conjecture for $k \ge 14$, and posed the randomized rate, randomized level-bidding, deterministic $\OB_n$ spectral theorem, and Conjecture~7.1 solved or structurally reduced in the present paper.
+
+\paragraph{Online bidding, doubling search, and power-down management.}
+Online bidding was formalized by Chrobak, Kenyon, Noga, and Young~\cite{chrobak2008} (establishing deterministic ratio $4$ and randomized ratio $e$ over unbounded universes), building on classical doubling and linear search games (Gal~\cite{gal1980}, Baeza-Yates, Culberson, and Rawlins~\cite{baezayates1993}, and Demaine, Fekete, and Gal~\cite{demaine2006}). In energy-efficient computing, Irani, Shukla, and Gupta~\cite{irani2003} and Augustine, Irani, and Swamy~\cite{augustine2008} (surveyed in Albers~\cite{albers2010}) formulated multi-state power-down systems with general transition costs; Meng~\cite[Corollary~3.7]{meng2026} transferred deterministic MSSR ratios to power-down systems, and our Theorem~\ref{thm:main2} establishes the exact randomized equivalence $\pd_{n+1}^{\mathrm{rand}} = v_{n+1}^{\mathrm{rand}} = W_n^{\mathrm{rand}}$ for directed quasi-metric transition costs.
+
+\paragraph{Competitive analysis foundations, learning-augmented extensions, and nonnegative spectral theory.}
+General competitive analysis and online primal-dual frameworks are developed in Borodin and El-Yaniv~\cite{borodin1998}, Fiat and Woeginger~\cite{fiat1998}, Albers~\cite{albers2003}, and Buchbinder and Naor~\cite{buchbinder2009}, with Yao's minimax principle~\cite{yao1977} anchoring randomized lower bounds. Recent work has also studied ski rental with machine-learned predictions (Purohit, Svitkina, and Kumar~\cite{purohit2018}; Bamas, Maggiori, and Svensson~\cite{bamas2020}); by contrast, our focus is the prediction-free finite-$k$ worst-case frontier. On the algebraic and combinatorial side, Catalan structures~\cite{stanley2015} induce primitive nonnegative matrices whose spectral radii obey Perron--Frobenius theory~\cite{perron1907,frobenius1912} and the Collatz--Wielandt variational characterization~\cite{collatz1942,wielandt1950} (see Berman and Plemmons~\cite{berman1994} and Horn and Johnson~\cite{horn2013}).
+
+\paragraph{Machine-checked formal verification.}
+Unlike purely pen-and-paper or floating-point analyses, every theorem in this manuscript is formally verified in Lean~4~\cite{demoura2021} using Mathlib4~\cite{mathlib2020}, isolating all model definitions and top-level propositions in the single proof-free specification file \id{MultislopeSki/Statement.lean} (627 lines, 5 explicit Mathlib-only imports), mapped one-to-one to~\cite{meng2026} in \id{REVIEW\_GUIDE.md}, and audited via fail-closed axiom, \id{.olean} isolation, compiler-override, and kernel-replay checks.
+
+\paragraph{Organization.}
+Section~\ref{subsec:overview} summarizes our four proof techniques, compact notation table, architectural and domain figures, and a concrete worked example. Section~\ref{sec:prelim} sets up the formal models, essential lower hull, and Yao-strength scale-separated embedding. Sections~\ref{sec:main1}, \ref{sec:main2}, \ref{sec:main3}, and~\ref{sec:main4} present self-contained proofs of Main Theorems~1, 2, 3, and~4, respectively. Section~\ref{sec:verification} details the Lean~4 verification architecture, pure-stdlib exact Python cross-checks, AI-assistance disclosure, and the four preserved open boundaries.
+
+\subsection{Proof overview, notation, and worked example}\label{subsec:overview}
+
+Four structural mechanisms unify our proofs across the 13-module acyclic Lean~4 architecture (Figure~\ref{fig:dag}) and notation table (Table~\ref{tab:notation}).
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Adaptive 50/50 renewal mixture vs.\ quartic Yao-minimax dual (Main Theorem~1).}
+  To beat $e$ by $\Omega(n^{-2/3})$ on \emph{every} $n$-threshold instance, we mix two finite-support $M$-phase strategies equally. Strategy~1 (rounded \id{PhaseExp}) exploits gaps in $(y, ey)$ via Cauchy--Schwarz to save $\frac{1}{2(m_H(y)+1)} - \frac{11}{M}$ whenever the local checkpoint density $m_H(y) \le K = \lceil n^{2/3}\rceil$. Strategy~2 covers all dense buckets ($> K/2$ points in $[e^b, e^{b+1})$) by thickened integer blocks $B$ of size $|B| \le 10n/K \le L \coloneqq \max(10n/K, 20)$ and modulates the logarithmic step size via linear $\eta(u) = -\beta^2(\Phi_B(u) - L/2)$ ($\beta = 1/(2L)$, $M = \lceil 1000 L^2\rceil$); discrete Abel summation proves expected ratio $\le e + \frac{1}{4}\beta^2$ everywhere and $\le e - \frac{1}{5}\beta^2$ on heavy levels ($m_H(y) > K$). Matching this, the lower bound places a nonnegative dual weight $p_k = h_k - e^{-\delta}h_{k+1}$ from the quartic profile $h(t) = t^2(L-t)^2$ on a geometric universe $d_k = e^{k\delta}$ ($\delta = 9n^{-2/3}$); the global inequality $e^{\Delta-1} \ge \Delta + \frac{1}{3}(\Delta-1)^2$ ($\Delta \ge 0$) and $(h')^2/h \le 4L^2$ give a telescoping step bound proving $\ge e - 41 n^{-2/3}$ for $n \ge 201$ (and $e - 60 n^{-2/3} \le 1$ for $n \le 200$) in Yao-minimax form.
+
+  \item \textbf{Pointwise scale-separated clamping, round-trip equivalence, and $O(n^2)$ DAG LP (Main Theorem~2).}
+  Every MSSR instance reduces to its essential lower hull ($c_{\mathrm{rand}}^*(I) \le W^{\mathrm{rand}}(U_H)$), while any competitive randomized schedule on $I(U, \lambda)$ prunes to strictly increasing options with positive buy times and clamps to a valid Meng Def.~5.1 level-bidding strategy evaluated at the schedule-independent shifted time $t'(y) = \tau_I((1+\sqrt{\lambda})y)$, establishing $v_{n+1}^{\mathrm{rand}} = W_n^{\mathrm{rand}}$. Directed quasi-metric power-down transfers via $b_i = \mathrm{trans}(0, i) + \mathrm{trans}(i, 0)$. For finite-universe online bidding, mapping canonical bid sequences to forward-DAG unit paths and realizing arbitrary unit flows via backward Markov mixtures equates $\OB^{\mathrm{rand}}(U)$ with an $O(n^2)$ LP whose hyperplane-separation dual is DAG shortest path (Figure~\ref{fig:geom}(a)).
+
+  \item \textbf{Primitive Collatz--Wielandt Perron--Frobenius and pure-$\N$ dichotomy certificates (Main Theorem~3).}
+  Every Catalan matrix $B_p$ satisfies $(B_p)^{2m} > 0$, yielding a strictly positive, strictly monotone Perron eigenvector via Collatz--Wielandt compactness and a 1-step strict extension $\rho(B_p) < \rho(B_{p'})$. Scaling thresholds by the Perron vector and running dynamic programming on optimal deterministic bidding proves $\OB_n = \max_{p \in \Tcal_n}\rho(B_p)$ and $\OB_n < \OB_{n+1}$. An explicit trigonometric eigenvector $w_k = (2\cos\theta)^k \sin((k+2)\theta)$ proves $\rho(B_{\mathrm{lag\text{-}1},m}) = 1 + 2\cos(\frac{2\pi}{m+3})$, while 59 integer CW upper certificates ($n \le 6$) and 7 uniform lag-2 middle integer CW lower certificates ($n = 7..13$, reaching $\OB_{13} > 3$) close the full dichotomy (Figure~\ref{fig:geom}(b)).
+
+  \item \textbf{Depth super-eigenvectors and unsigned 3-term elimination (Main Theorem~4).}
+  Evaluating exact trigonometric recurrences along tree depths $\depth_p(i)$ proves $\rho(B_p) \le 4\cos^2(\frac{\pi}{L+3})$ and $1+\rho(C_p) \le 4\cos^2(\frac{\pi}{L+4})$. For $m \ge 2$ and $R > 1$, subtracting the ancestor sum at $p(i)$ from $i$ and invoking $q_p(p(i)) > i$ together with Perron-vector monotonicity eliminates all negative entries to produce nonnegative 3-term matrices $M_p^{(B)}, M_p^{(C)}$ with $\rho \ge 1$. Balancing the depth bound against the exponential CW vector $w_j = 2^{j/K}$ ($\rho \le 4 - 1/K$) at $K = 2m^{2/3}$ yields the uniform $(1/2)m^{-2/3}$ constant-lag gap.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Compact notation table aligned with \texttt{MultislopeSki/Statement.lean} and \texttt{REVIEW\_GUIDE.md}.}
+\label{tab:notation}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth} @{}}
+\toprule
+Symbol & Lean Identifier (\id{Statement.lean}) & Meaning and Domain \\
+\midrule
+$I=(b_i,r_i)_{i=0}^n,\; \OPT(T)$ & \id{MSSRInstance}, \id{Valid}, \id{optCost} & Non-additive $(n+1)$-option MSSR instance and offline optimum \\
+$\ALG_s(T),\; c_{\mathrm{rand}}^*(I),\; v_{n+1}^{\mathrm{rand}}$ & \id{Schedule}, \id{algCost}, \id{RandSchedule}, \id{vRand} & Deterministic schedule, piecewise-constant cost, worst-case randomized ratio \\
+$P=(r,\mathrm{trans}),\; \pd_{n+1}^{\mathrm{rand}}$ & \id{PowerDownInstance}, \id{roundTrip}, \id{pdRand} & Directed quasi-metric power-down system with $B_i = \mathrm{trans}(0,i)+\mathrm{trans}(i,0)$ \\
+$U=\{d_0<\dots<d_{n-1}\},\; \OB_n,\; \OB_n^{\mathrm{rand}}$ & \id{OBUniverse}, \id{obBidCost}, \id{obDet}, \id{obRand} & Finite $n$-threshold bidding universe, deterministic and randomized ratios \\
+$f(u,v),\; \mathrm{LP}(U),\; \mathrm{Dual}(U)$ & \id{IsDAGUnitFlow}, \id{obDAGLPVal}, \id{obDAGDualVal} & $O(n^2)$ forward-DAG unit-flow LP on $\{0,\dots,n\}$ and Yao dual \\
+$\LBCost(S,y),\; W^{\mathrm{rand}}(U),\; W_n^{\mathrm{rand}}$ & \id{lbStepsValid}, \id{lbCost}, \id{wRandUniv}, \id{wRand} & Meng Def.~5.1 randomized level-bidding game and worst-case ratio \\
+$\Tcal_m,\; q_p(i),\; \depth_p(i)$ & \id{IsCatalanTable}, \id{catalanQ}, \id{catalanDepth} & Catalan tables, successor $q_p(i)=\min\{j: p(j)>i\}$, parent-tree depth \\
+$B_p,\; C_p,\; M_p^{(B)},\; M_p^{(C)},\; \rho(M)$ & \id{bMatrix}, \id{cMatrix}, \id{mMatrixB}, \id{mMatrixC}, \id{spectralRadius} & Spectral matrices $B_p, C_p$, unsigned 3-term matrices, Collatz--Wielandt radius \\
+$c_1, c_2,\; U_{\mathrm{geom}}, U_{\mathrm{ng}},\; p_7, w_7$ & \id{c1Rand}, \id{c2Rand}, \id{univGeom3}, \id{univNonGeom3}, \id{tableWitness7} & Constants $1/10000, 60$, 3-point separation, and $n=7$ CW witness \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\resizebox{0.99\textwidth}{!}{%
+\begin{tikzpicture}[
+  x=1.0cm, y=1.0cm,
+  mod/.style={draw=black, fill=white, rectangle, rounded corners=1.5pt,
+              align=center, font=\scriptsize, inner xsep=2pt, inner ysep=2.5pt, line width=0.55pt},
+  spec/.style={mod, line width=1.10pt},
+  dep/.style={-{Stealth[length=4pt,width=3pt]}, black, line width=0.55pt},
+  dashdep/.style={-{Stealth[length=4pt,width=3pt]}, black!70, dashed, line width=0.50pt},
+  lane/.style={font=\scriptsize\itshape, black!75, anchor=west}
+]
+  \node[lane] at (0.15, -0.85) {Spine (Main Thm.~1)};
+  \node[lane] at (4.05, -0.85) {Theorem branches (Main Thms.~1--4) \& master assembly};
+
+  \node[spec, text width=2.20cm, minimum height=0.86cm] (Statement) at (1.30, 5.10) {\texttt{Statement}\\{\tiny 627L, 0 thms}};
+  \node[mod,  text width=2.20cm, minimum height=0.86cm] (Base)      at (1.30, 3.40) {\texttt{Base}\\{\tiny 1706L, hull/embed}};
+  \node[mod,  text width=2.20cm, minimum height=0.86cm] (RandS2)    at (1.30, 1.70) {\texttt{RandS2}\\{\tiny 1419L, linear-$\eta$}};
+  \node[mod,  text width=2.20cm, minimum height=0.86cm] (RandUpper) at (1.30, 0.00) {\texttt{RandUpper}\\{\tiny 1358L, Thm.\,1 upper}};
+
+  \node[mod, text width=2.60cm, minimum height=0.86cm] (RandLower)   at (6.00, 5.10) {\texttt{RandLower}\\{\tiny 1185L, Thm.\,1 Yao LB}};
+  \node[mod, text width=2.60cm, minimum height=0.86cm] (RandChar)    at (5.40, 3.60) {\texttt{RandChar}\\{\tiny 1757L, Thm.\,2A $v=W$}};
+  \node[mod, text width=2.60cm, minimum height=0.86cm] (RandCharExt) at (9.35, 3.60) {\texttt{RandCharExt}\\{\tiny 795L, $v_2$ \& power-down}};
+  \node[mod, text width=2.60cm, minimum height=0.86cm] (RandOBLP)    at (5.40, 1.70) {\texttt{RandOBLP}\\{\tiny 1387L, Thm.\,2B DAG LP}};
+  \node[mod, text width=2.60cm, minimum height=0.86cm] (DetOBSpec)   at (5.40, 0.00) {\texttt{DetOBSpec}\\{\tiny 1527L, Thm.\,3 $\max\rho$}};
+  \node[mod, text width=2.60cm, minimum height=0.86cm] (DetOBCerts)  at (9.35, 1.70) {\texttt{DetOBCerts}\\{\tiny 577L, 59+7 CW certs}};
+  \node[mod, text width=2.60cm, minimum height=0.86cm] (DetStruct)   at (9.35, 0.00) {\texttt{DetStructure}\\{\tiny 1432L, Thm.\,4 depth/$M_p$}};
+
+  \node[mod,  text width=2.25cm, minimum height=0.86cm] (NonVac) at (13.10, 1.70) {\texttt{NonVacuity}\\{\tiny 147L, NV1--NV5}};
+  \node[spec, text width=2.25cm, minimum height=0.92cm] (Master) at (13.10, 3.60) {\texttt{Master}\\{\tiny 113L, 7 specs}};
+
+  % Spine edges
+  \draw[dep] (Statement.south) -- (Base.north);
+  \draw[dep] (Base.south) -- (RandS2.north);
+  \draw[dep] (RandS2.south) -- (RandUpper.north);
+
+  % RandUpper fan-out bus at x = 3.25
+  \draw[black, line width=0.55pt] (RandUpper.east) -- (3.25, 0.00) -- (3.25, 5.10);
+  \draw[dep] (3.25, 5.10) -- (RandLower.west);
+  \draw[dep] (3.25, 3.60) -- (RandChar.west);
+  \draw[dep] (3.25, 1.70) -- (RandOBLP.west);
+
+  % Mid-branch edges
+  \draw[dep] (RandChar.east) -- (RandCharExt.west);
+  \draw[dep] (RandOBLP.south) -- (DetOBSpec.north);
+
+  % DetOBSpec fan-out bus at x = 7.35
+  \draw[black, line width=0.55pt] (DetOBSpec.east) -- (7.35, 0.00) -- (7.35, 1.70);
+  \draw[dep] (7.35, 1.70) -- (DetOBCerts.west);
+  \draw[dep] (7.35, 0.00) -- (DetStruct.west);
+
+  % NonVacuity collector bus at x = 11.30
+  \draw[black, line width=0.55pt] (RandCharExt.east) -- (11.30, 3.60) -- (11.30, 0.00);
+  \draw[black, line width=0.55pt] (DetOBCerts.east) -- (11.30, 1.70);
+  \draw[black, line width=0.55pt] (DetStruct.east) -- (11.30, 0.00);
+  \draw[dep] (11.30, 1.70) -- (NonVac.west);
+
+  % Master assembly edges
+  \draw[dep] (NonVac.north) -- (Master.south);
+  \draw[dep] (RandLower.east) -- (13.10, 5.10) -- (Master.north);
+  \draw[dashdep] (Statement.north) -- (1.30, 6.20) -- (13.95, 6.20)
+    node[pos=0.50, fill=white, inner sep=1.5pt, font=\tiny\itshape] {direct spec locks (imports all 12 preceding modules)}
+    -- (13.95, 4.06);
+\end{tikzpicture}}
+\caption{Acyclic 13-module Lean~4.36.0 dependency architecture of \texttt{MultislopeSki} (14,030 declaration lines plus 24-line thin barrel \texttt{MultislopeSki.lean}). Thick borders mark proof-free \texttt{Statement.lean} and top-level \texttt{Master.lean}.}
+\label{fig:dag}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\resizebox{0.99\textwidth}{!}{%
+\begin{tikzpicture}[
+  x=1.0cm, y=1.0cm,
+  vtx/.style={draw=black, fill=white, circle, minimum size=0.62cm, inner sep=0pt, font=\scriptsize\bfseries, line width=0.75pt},
+  arr/.style={-{Stealth[length=4.5pt,width=3pt]}, black, line width=0.70pt},
+  lbl/.style={font=\tiny, fill=white, inner sep=1.2pt},
+  ax/.style={-{Stealth[length=4pt,width=2.8pt]}, black!80, line width=0.55pt}
+]
+  % Panel (a): O(n^2) DAG unit-flow LP on U_ng = {1, 12/5, 102/25}
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\footnotesize\bfseries] at (3.00, 3.85) {(a) Optimal DAG Flow on $U_{\mathrm{ng}} = \{1, \tfrac{12}{5}, \tfrac{102}{25}\}$};
+
+    \node[vtx] (v0) at (0.40, 1.75) {$0$};
+    \node[vtx] (v1) at (2.15, 1.75) {$1$};
+    \node[vtx] (v2) at (3.90, 1.75) {$2$};
+    \node[vtx] (v3) at (5.65, 1.75) {$3$};
+
+    \node[font=\tiny, below=3pt of v0] {start};
+    \node[font=\tiny, above=4pt of v1] {$d_0 = 1$};
+    \node[font=\tiny, below=3pt of v2] {$d_1 = \frac{12}{5}$};
+    \node[font=\tiny, above=4pt of v3] {$d_2 = \frac{102}{25}$};
+
+    \draw[arr] (v0.east) -- (v1.west) node[midway, lbl, yshift=5.5pt] {$\frac{42}{67}$};
+    \draw[arr] (v1.east) -- (v2.west) node[midway, lbl, yshift=5.5pt] {$\frac{17}{67}$};
+    \draw[arr] (v2.east) -- (v3.west) node[midway, lbl, yshift=5.5pt] {$\frac{42}{67}$};
+
+    \draw[arr] (v0.north) -- (0.40, 2.85) -- (3.90, 2.85)
+      node[midway, lbl] {$f(0,2) = \frac{25}{67}$ (bid $\frac{12}{5}$)}
+      -- (v2.north);
+    \draw[arr] (v1.south) -- (2.15, 0.45) -- (5.65, 0.45)
+      node[midway, lbl] {$f(1,3) = \frac{25}{67}$ (bid $\frac{102}{25}$)}
+      -- (v3.south);
+
+    \node[font=\scriptsize, align=center] at (3.00, -0.25)
+      {All 3 ratios equal $\frac{102}{67} = \frac{3}{2} + \frac{3}{134} > \frac{3}{2} = \OB^{\mathrm{rand}}(\{1,2,4\})$};
+  \end{scope}
+
+  % Panel (b): Deterministic OB_n spectral dichotomy (n = 1..13)
+  \begin{scope}[shift={(7.75, 0.15)}]
+    \node[font=\footnotesize\bfseries] at (3.55, 3.70) {(b) $\OB_n$ vs.\ Lag-1 Curve $1 + 2\cos(\frac{2\pi}{n+3})$};
+
+    \draw[ax] (0.00, 0.00) -- (6.95, 0.00) node[right, font=\scriptsize] {$n$};
+    \draw[ax] (0.00, 0.00) -- (0.00, 3.20) node[above, font=\scriptsize] {ratio};
+
+    \draw[black!65, dashed, line width=0.60pt] (0.00, 2.75) -- (6.75, 2.75);
+    \node[lbl, anchor=east] at (-0.06, 2.75) {$3$};
+    \node[lbl, anchor=east] at (-0.06, 1.50) {$2$};
+    \node[lbl, anchor=east] at (-0.06, 0.25) {$1$};
+    \draw[black!40, line width=0.40pt] (-0.05, 1.50) -- (0.05, 1.50);
+    \draw[black!40, line width=0.40pt] (-0.05, 0.25) -- (0.05, 0.25);
+
+    \foreach \n in {1, 3, 6, 7, 10, 13} {
+      \draw[black!70, line width=0.45pt] ({0.50*\n}, -0.06) -- ({0.50*\n}, 0.06);
+      \node[font=\tiny] at ({0.50*\n}, -0.22) {$\n$};
+    }
+
+    \draw[black!45, dotted, line width=0.60pt] (3.25, 0.00) -- (3.25, 3.15);
+    \node[lbl, font=\tiny\itshape] at (1.65, 3.00) {$n \le 6$: exact};
+    \node[lbl, font=\tiny\itshape] at (4.45, 3.02) {$n \ge 7$: strict failure};
+
+    % Lag-1 curve: (0.50*n, 1.25*(1 + 2*cos(2*pi/(n+3)) - 0.80))
+    \draw[black, line width=0.80pt]
+      (0.50, 0.250) -- (1.00, 1.023) -- (1.50, 1.500) -- (2.00, 1.809) --
+      (2.50, 2.018) -- (3.00, 2.165) -- (3.50, 2.273) -- (4.00, 2.353) --
+      (4.50, 2.415) -- (5.00, 2.464) -- (5.50, 2.502) -- (6.00, 2.534) -- (6.50, 2.560);
+
+    \foreach \x/\y in {0.50/0.250, 1.00/1.023, 1.50/1.500, 2.00/1.809, 2.50/2.018, 3.00/2.165} {
+      \fill[black] (\x, \y) circle (1.7pt);
+    }
+
+    % Certified CW witness lower bounds min_i (B_{p_n} w_n)_i / (w_n)_i for n = 7..13
+    \draw[black, densely dashed, line width=0.75pt]
+      (3.50, 2.283) -- (4.00, 2.399) -- (4.50, 2.489) -- (5.00, 2.578) --
+      (5.50, 2.594) -- (6.00, 2.663) -- (6.50, 2.760);
+    \foreach \x/\y in {3.50/2.283, 4.00/2.399, 4.50/2.489, 5.00/2.578, 5.50/2.594, 6.00/2.663, 6.50/2.760} {
+      \draw[black, fill=white, line width=0.65pt] (\x, \y) circle (1.8pt);
+    }
+
+    \node[lbl, anchor=west] at (3.62, 1.98) {lag-1 curve};
+    \node[lbl, anchor=center] at (6.50, 3.12) {$\OB_{13} > 3$};
+    \draw[-{Stealth[length=3.2pt,width=2.2pt]}, black!75, line width=0.45pt] (6.50, 2.98) -- (6.50, 2.83);
+  \end{scope}
+\end{tikzpicture}}
+\caption{Geometric structure of Main Theorems~2 and~3. (a)~Optimal forward-DAG unit flow on the non-geometric universe $U_{\mathrm{ng}} = \{1, 12/5, 102/25\}$ achieving $\OB^{\mathrm{rand}}(U_{\mathrm{ng}}) = 102/67 > 3/2$. (b)~Exact equality $\OB_n = 1 + 2\cos(\frac{2\pi}{n+3})$ for $1 \le n \le 6$ (filled circles) versus certified Collatz--Wielandt witness lower bounds $\min_i (B_{p_n}w_n)_i/(w_n)_i$ strictly above the lag-1 curve for $n = 7..13$ (open circles), crossing $3$ at $n = 13$ ($3.008 > 3$).}
+\label{fig:geom}
+\end{figure}
+
+\begin{example}[Non-geometric separation in randomized online bidding at $n = 3$]\label{ex:ob3}
+For the 3-threshold geometric universe $U_{\mathrm{geom}} = \{1, 2, 4\}$, mixing the canonical bid sequences $(1, 2, 4)$, $(1, 4)$, and $(2, 4)$ with weights $(1/4, 1/4, 1/2)$ attains expected competitive ratio $3/2$ at all three thresholds, matched by the adversary distribution $p = (1/4, 1/4, 1/2)$ (giving $\OB^{\mathrm{rand}}(\{1, 2, 4\}) = 3/2$). Now perturb the thresholds to $U_{\mathrm{ng}} = \{1, \frac{12}{5}, \frac{102}{25}\}$ (Figure~\ref{fig:geom}(a)). Sending unit flow $f(0,1) = \frac{42}{67}$, $f(0,2) = \frac{25}{67}$, $f(1,2) = \frac{17}{67}$, $f(1,3) = \frac{25}{67}$, $f(2,3) = \frac{42}{67}$ (corresponding to weights $(\frac{17}{67}, \frac{25}{67}, \frac{25}{67})$ on $(1, \frac{12}{5}, \frac{102}{25})$, $(1, \frac{102}{25})$, and $(\frac{12}{5}, \frac{102}{25})$) yields expected ratios
+\[
+  \frac{\frac{42}{67}\cdot 1 + \frac{25}{67}\cdot \frac{12}{5}}{1} = \frac{102}{67},
+  \qquad
+  \frac{\frac{42}{67}\cdot 1 + \frac{42}{67}\cdot \frac{12}{5} + \frac{25}{67}\cdot \frac{102}{25}}{\frac{12}{5}} = \frac{102}{67},
+  \qquad
+  \frac{\frac{42}{67}\cdot 1 + \frac{42}{67}\cdot \frac{12}{5} + 1 \cdot \frac{102}{25}}{\frac{102}{25}} = \frac{102}{67}.
+\]
+Dually, the adversary distribution $p = (\frac{2125}{11323}, \frac{4200}{11323}, \frac{4998}{11323})$ forces expected competitive ratio $\frac{102}{67}$ on all three bid sequences above and $\frac{20808}{11323} > \frac{102}{67}$ on the single-bid sequence $(\frac{102}{25})$. Hence $\OB_3^{\mathrm{rand}} \ge \OB^{\mathrm{rand}}(U_{\mathrm{ng}}) = \frac{102}{67} = \frac{3}{2} + \frac{3}{134} > \frac{3}{2}$.
+\end{example}
+
+\section{Formal Models, Essential Hull, and Scale-Separated Reductions}\label{sec:prelim}
+
+We adopt the exact definitions of~\cite{meng2026} as isolated in \id{MultislopeSki/Statement.lean} (627 lines, Mathlib-only imports, zero proofs).
+
+\begin{definition}[Non-additive MSSR, general schedules, and randomized competitive ratio]\label{def:mssr}
+For $n \ge 1$, a valid $(n+1)$-option \emph{multislope ski-rental (MSSR) instance} $I = (b, r)$ consists of buy costs $0 = b_0 < b_1 < \dots < b_n$ and rent rates $1 = r_0 > r_1 > \dots > r_n \ge 0$. For any horizon $T \ge 0$, the offline optimum is $\OPT_I(T) \coloneqq \min_{0 \le i \le n} (b_i + r_i T)$. A \emph{valid deterministic schedule} $s = [(t_1, o_1), \dots, (t_\ell, o_\ell)]$ is an arbitrary finite list of nonnegative nondecreasing purchase times $0 \le t_1 \le \dots \le t_\ell$ paired with option indices $o_j \in \{0, \dots, n\}$ (allowing $t_j = 0$, simultaneous buys, and out-of-order options). Its online cost $\ALG_I(s, T)$ is the exact piecewise-constant finite sum of rent over intervals $[t_j, \min(t_{j+1}, T)]$ at rate $r_{\max_{m \le j} o_m}$ plus cumulative purchase fees $\sum_{t_j \le T} b_{o_j}$.
+
+A \emph{valid finite-support randomized schedule} $\mu = \{(w_j, s_j)\}_{j=1}^m$ satisfies $w_j \ge 0$, $\sum_{j=1}^m w_j = 1$, and every $s_j$ valid. It is $R$-competitive if $\sum_{j=1}^m w_j \ALG_I(s_j, T) \le R \cdot \OPT_I(T)$ for every $T > 0$. We set $c_{\mathrm{rand}}^*(I) \coloneqq \inf\{R : \exists \mu\ R\text{-competitive on } I\}$ and $v_{n+1}^{\mathrm{rand}} \coloneqq \sup\{c_{\mathrm{rand}}^*(I) : I \text{ valid }(n+1)\text{-option}\}$.
+\end{definition}
+
+\begin{remark}[Measure-theoretic strength of the formalization]\label{rem:borel}
+Because every upper bound in Theorem~\ref{thm:main1} exhibits a constructive finite-support distribution $\mu$, it automatically holds in every measure-theoretic model of randomized algorithms. Conversely, every lower bound in Theorem~\ref{thm:main1} is proved in explicit \emph{Yao-minimax form}: a finite adversary distribution $p$ over $n$ horizons $T_0, \dots, T_{n-1} > 0$ such that \emph{every} valid deterministic schedule $s$ satisfies $\sum_{i=0}^{n-1} p_i \ALG_I(s, T_i)/\OPT_I(T_i) \ge R$. By linearity of expectation (Tonelli's theorem), the same lower bound holds for every randomized algorithm over any Borel probability space.
+\end{remark}
+
+\begin{definition}[Directed power-down, online bidding, level-bidding, and Catalan matrices]\label{def:models}
+Let $n \ge 1$.
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item \textbf{Directed quasi-metric power-down (\cite{augustine2008}, \cite[Cor.~3.7]{meng2026}):} A valid $(n+1)$-state instance $P = (r, \mathrm{trans})$ satisfies $r_0 = 1 > r_1 > \dots > r_n \ge 0$, $\mathrm{trans}(i, j) \ge 0$, $\mathrm{trans}(i, i) = 0$, triangle inequality $\mathrm{trans}(i, k) \le \mathrm{trans}(i, j) + \mathrm{trans}(j, k)$, and strictly increasing round-trip fees $B_i \coloneqq \mathrm{trans}(0, i) + \mathrm{trans}(i, 0)$. The offline cost is $\min_i (B_i + r_i T)$, the online cost of $s$ tracks exact state-to-state transition fees plus final wake-up $\mathrm{trans}(o_{\mathrm{last}}, 0)$, and $\pd_{n+1}^{\mathrm{rand}} \coloneqq \sup_P c_{\mathrm{rand}}^{\mathrm{pd}}(P)$.
+  \item \textbf{Finite-universe online bidding (\cite[Def.~2.7]{meng2026}):} A valid $n$-threshold universe $U = \{0 < d_0 < d_1 < \dots < d_{n-1}\}$. A valid bid sequence $\mathbf{x} = (x_1, \dots, x_\ell) \in \R_{\ge 0}^\ell$ satisfies $\forall i, \exists j, x_j \ge d_i$, with cost $\OBCost(\mathbf{x}, u) = \sum_{j=1}^{j^*(u)} x_j$ up to the first bid $x_{j^*} \ge u$. Its deterministic and finite-support randomized ratios are $\OB(U), \OB_n$ and $\OB^{\mathrm{rand}}(U), \OB_n^{\mathrm{rand}}$.
+  \item \textbf{Level-bidding (\cite[Def.~5.1]{meng2026}):} A valid pure level-bidding strategy on $U$ is a nonempty list $[(y_0, a_0), \dots, (y_{M-1}, a_{M-1})]$ with $0 < y_0 \le d_0$, $0 \le a_0 < a_1 < \dots < a_{M-1} = n-1$, and $d_{a_{k-1}} \le y_k \le d_{a_{k-1}+1}$ for $k \ge 1$. At stopping level $y > 0$, $\LBCost(S, y) = y$ if $y < y_0$ and $\sum_{j=0}^{k} y_j + \max(y, d_{a_k})$ on $y_k \le y < y_{k+1}$ (with $y_M = +\infty$). Taking finite-support mixtures defines $W^{\mathrm{rand}}(U)$ and $W_n^{\mathrm{rand}} = \sup_U W^{\mathrm{rand}}(U)$.
+  \item \textbf{Catalan tables and Collatz--Wielandt spectral radius (\cite[Defs.~6.1--6.4, \S7]{meng2026}):} For $m \ge 1$, a function $p : \N \to \N$ belongs to $\Tcal_m$ if $p(0) = 0$, $p(m) = m$, $0 \le p(j) < j$ for $1 \le j < m$, and $p$ is nondecreasing on $\{0, \dots, m\}$. Its successor is $q_p(i) \coloneqq \min\{j \in \{1,\dots,m\} : p(j) > i\}$ and its tree depth is $\depth_p(0) = 0$, $\depth_p(i) = \depth_p(p(i)) + 1$ for $1 \le i < m$. The $m \times m$ matrix $B_p$ and $(2m-1)\times(2m-1)$ matrix $C_p$ have entries
+  \[
+    (B_p x)_i = x_{q_p(i)-1} + \sum_{c \in \mathrm{anc}_p(i)} x_{c-1},
+    \qquad
+    (C_p (d, h))_i = d_{q_p(i)-1} + \sum_{c \in \mathrm{anc}_p(i)} h_{c-1},
+  \]
+  and $(C_p(d, h))_{m+j-1} = d_{j-1} + \sum_{c \in \mathrm{anc}_p(p(j))} h_{c-1}$ ($1 \le j < m$), where $\mathrm{anc}_p(i) = \{i, p(i), p(p(i)), \dots\} \setminus \{0\}$. For any $m \times m$ real matrix $M$, we define the Collatz--Wielandt spectral radius
+  \[
+    \rho(M) \;\coloneqq\; \inf\bigl\{R > 0 : \exists w \in \R_{>0}^m,\ M w \le R w\bigr\}.
+  \]
+\end{enumerate}
+\end{definition}
+
+We now record two foundational structural propositions proved in \id{MultislopeSki/Base.lean}.
+
+\begin{proposition}[Essential lower hull and universal target-schedule bound]\label{prop:hull}
+For every $n \ge 1$ and valid $(n+1)$-option MSSR instance $I$, there exists a strictly increasing chain of essential options $0 = o_0 < o_1 < \dots < o_\ell = n$ ($1 \le \ell \le n$) and breakpoints $0 = \tau_0 < \tau_1 < \dots < \tau_\ell$ with checkpoint levels $0 = L_0 < L_1 < \dots < L_\ell$ ($L_j = \OPT_I(\tau_j)$) such that $\OPT_I(t) = b_{o_j} + r_{o_j} t$ on $[\tau_j, \tau_{j+1}]$ and $\OPT_I(t) = b_n + r_n t$ on $[\tau_\ell, \infty)$. In particular, $\OPT_I$ is strictly increasing and continuous on $[0, \tau_\ell]$ with inverse $\tau_I : [0, L_\ell] \to [0, \tau_\ell]$ satisfying $\tau_I(y) = y$ on $[0, L_1]$.
+
+Moreover, for any strictly increasing target levels $0 < Z_0 < Z_1 < \dots < Z_q$ with $Z_0 < L_1$ and cutoff $p \le q$ satisfying $Z_j < L_\ell$ ($j < p$) and $L_\ell \le Z_p$, the rounded target schedule buying option $o_{\lfloor Z_{k+1}\rfloor_H}$ (where $\lfloor Z \rfloor_H \coloneqq \max\{j \le \ell : L_j \le Z\}$) at time $\tau_I(Z_k)$ ($0 \le k < p$) is valid, and for every $T \ge 0$ with $y = \OPT_I(T)$ falling in the $m$-th phase ($0 \le m \le p$, where phase $0$ is $[0, Z_0)$, phase $m$ for $1 \le m < p$ is $[Z_{m-1}, Z_m)$, and phase $p$ is $[Z_{p-1}, \infty)$),
+\begin{equation}\label{eq:target-bound}
+  \ALG_I(s, T) \;\le\; \sum_{j=0}^{m-1} Z_j + \max\!\bigl(y,\; L_{\lfloor Z_m \rfloor_H}\bigr)
+  \qquad (0 \le m \le p).
+\end{equation}
+In particular, at $m = 0$ we have $L_{\lfloor Z_0 \rfloor_H} = L_0 = 0 \le y$ (so $\ALG_I(s, T) \le y$), and at $m = p$ we have $L_{\lfloor Z_p \rfloor_H} = L_\ell$, so the last term reduces to $y$ whenever $y \ge L_\ell$.
+\end{proposition}
+
+\begin{proof}
+\emph{Proof idea.} We extract the piecewise-linear concave lower envelope of $\{b_i + r_i t\}_{i=0}^n$ inductively from $(0, 0)$ by selecting at each breakpoint the next line achieving the minimum intersection time, yielding strictly increasing breakpoints $\tau_j$ and strictly decreasing slopes $r_{o_j}$. On each phase $[Z_{k-1}, Z_k)$, the rent paid plus previous buy fee telescopes against the concave lower hull, while the final active option $o_{\lfloor Z_m \rfloor_H}$ satisfies $b_o + r_o T \le \max(\OPT_I(T), L_{\lfloor Z_m \rfloor_H})$.
+
+Starting at $o_0 = 0, \tau_0 = 0$ (where $b_0 + r_0 \cdot 0 = 0 < b_i$ for all $i > 0$), assume inductively that at $(o_j, \tau_j)$, $o_j$ is strictly optimal over all $k > o_j$ and weakly optimal over all $i < o_j$. If $o_j = n$, terminate. Otherwise, every $k > o_j$ has $r_k < r_{o_j}$, so the pairwise intersection time $t(o_j, k) = (b_k - b_{o_j})/(r_{o_j} - r_k)$ is strictly greater than $\tau_j$. Choose the minimum intersection time $\tau_{j+1} = \min_{k > o_j} t(o_j, k)$ and among ties pick the largest index $o_{j+1}$ (smallest slope $r_{o_{j+1}}$). By construction, $b_{o_j} + r_{o_j} t$ remains minimal on $[\tau_j, \tau_{j+1}]$ and $o_{j+1}$ is strictly minimal over all $k > o_{j+1}$ at $\tau_{j+1}$, preserving the invariant while strictly increasing $o_j \le n$. Since $r_{o_j} > 0$ for all $j < \ell$ (as $r_{o_j} > r_n \ge 0$), $\OPT_I$ is strictly increasing and piecewise affine on $[0, \tau_\ell]$, giving a continuous bijection $\tau_I : [0, L_\ell] \to [0, \tau_\ell]$ with $\tau_I(y) = y$ on $[0, L_1]$ (where $b_0 = 0, r_0 = 1$).
+
+For any $Z \ge 0$ and $T \ge 0$ with either $\OPT_I(T) \le Z$ or $L_\ell \le Z$, let $j^* = \lfloor Z \rfloor_H$ and $o = o_{j^*}$. If $T \le \tau_{j^*}$, then $b_o + r_o T \le b_o + r_o \tau_{j^*} = L_{j^*}$. If $T > \tau_{j^*}$, then if $j^* = \ell$ we have $b_n + r_n T = \OPT_I(T)$; if $j^* < \ell$, the definition of $j^*$ implies $Z < L_{j^*+1}$, so $\OPT_I(T) \le Z < L_{j^*+1}$ forces $T < \tau_{j^*+1}$, hence $T \in (\tau_{j^*}, \tau_{j^*+1})$ where $o = o_{j^*}$ achieves $\OPT_I(T)$. In all cases $b_o + r_o T \le \max(\OPT_I(T), L_{j^*})$. Now induct backwards over the remaining steps $k \le m$ of the target schedule: each completed step $k < m$ pays rent plus fee bounded by $b_{o_{\lfloor Z_k \rfloor_H}} + r_{o_{\lfloor Z_k \rfloor_H}} \tau_I(Z_k) \le \max(Z_k, L_{\lfloor Z_k \rfloor_H}) = Z_k$ (for $k = 0$, rent on $[0, \tau_I(Z_0)]$ is $Z_0$ since $Z_0 < L_1$), while the final active interval pays at most $\max(y, L_{\lfloor Z_m \rfloor_H})$ (including at $m = p$, since $L_\ell \le Z_p$ satisfies the hypothesis of the previous paragraph with $L_{\lfloor Z_p \rfloor_H} = L_\ell$). Summing yields~\eqref{eq:target-bound}.
+\end{proof}
+
+\begin{proposition}[Yao-strength scale-separated online-bidding embedding]\label{prop:scalesep}
+Let $n \ge 1$, let $U = \{0 < d_0 < \dots < d_{n-1}\}$ be a valid $n$-threshold universe, set $M \coloneqq 2(\sum_{j=0}^{n-1} d_j)/d_0$, and let $\lambda > 0$ satisfy $\lambda M < 1$. Define the scale-separated MSSR instance $I(U, \lambda)$ by $b_0 = 0, b_{i+1} = d_i$ and $r_i = \lambda^i$ ($0 \le i \le n$), and deadlines $T_i \coloneqq M d_i / \lambda^i$ ($0 \le i < n$). For every valid deterministic schedule $s$, let $\mathbf{x}(s)$ be the record-high bid sequence obtained by recording $d_{o-1}$ whenever $s$ purchases a strictly new maximum option $o > o_{\max}$, followed by a final sentinel bid $d_{n-1}$. Then $\mathbf{x}(s)$ is a valid bid sequence on $U$, and for every $i \in \{0, \dots, n-1\}$,
+\[
+  T_i > 0,
+  \qquad
+  \OPT_{I(U,\lambda)}(T_i) \;\le\; (1 + M\lambda)\, d_i,
+  \qquad
+  \OBCost(\mathbf{x}(s), d_i) \;\le\; \ALG_{I(U,\lambda)}(s, T_i).
+\]
+Consequently, $\OB^{\mathrm{rand}}(U) \le (1 + M\lambda)\, c_{\mathrm{rand}}^*(I(U, \lambda))$ and, whenever $v_{n+1}^{\mathrm{rand}}$ is bounded above, $\OB_n^{\mathrm{rand}} \le v_{n+1}^{\mathrm{rand}}$.
+\end{proposition}
+
+\begin{proof}
+\emph{Proof idea.} At deadline $T_i = M d_i/\lambda^i$, option $i+1$ has offline cost $d_i + \lambda^{i+1} T_i = (1 + M\lambda) d_i$. Any deterministic schedule either buys some option $\ge i+1$ by time $T_i$---paying at least the prefix of record-high bids up to $d_i$---or stays at option $\le i$ throughout $[0, T_i]$, incurring rent $\ge \lambda^i T_i = M d_i \ge 2\sum_j d_j \ge \sum \mathbf{x}(s) \ge \OBCost(\mathbf{x}(s), d_i)$.
+
+Validity of $I(U, \lambda)$ follows immediately from $0 < \lambda < 1/M < 1$ and $0 < d_0 < \dots < d_{n-1}$. For each $i < n$, option $i+1$ witnesses $\OPT_{I(U,\lambda)}(T_i) \le b_{i+1} + r_{i+1} T_i = d_i + \lambda^{i+1}(M d_i / \lambda^i) = (1 + M\lambda) d_i$. For any schedule $s$, the recorded bids before the sentinel are a subsequence of distinct elements of $U$, so $\sum \mathbf{x}(s) \le \sum_{j=0}^{n-1} d_j + d_{n-1} \le 2\sum_{j=0}^{n-1} d_j = M d_0 \le M d_i$. By induction on the list of purchase steps $(t, o)$ with running time $t_{\mathrm{cur}} \le T_i$ and running best option $o_{\max} \le i$, either some purchase with $t \le T_i$ jumps to $o \ge i+1$ (in which case every preceding record-high buy fee is paid inside $\ALG$ and covers $d_i$, giving $\OBCost(\mathbf{x}(s), d_i) \le \ALG_{I(U,\lambda)}(s, T_i)$), or $o_{\max} \le i$ throughout $[0, T_i]$ (in which case rent over $[0, T_i]$ is at least $\lambda^i T_i = M d_i \ge \sum \mathbf{x}(s) \ge \OBCost(\mathbf{x}(s), d_i)$). Averaging over any finite-support $R$-competitive mixture on $I(U,\lambda)$ yields an $R(1 + M\lambda)$-competitive randomized bidding strategy on $U$, and taking $\lambda \to 0^+$ proves $\OB^{\mathrm{rand}}(U) \le v_{n+1}^{\mathrm{rand}}$ for every $U$, hence $\OB_n^{\mathrm{rand}} \le v_{n+1}^{\mathrm{rand}}$.
+\end{proof}
+
+\section{Main Theorem 1: Two-Sided \texorpdfstring{$\Theta(n^{-2/3})$}{Theta(n\textasciicircum(-2/3))} Randomized Convergence Rate}\label{sec:main1}
+
+\begin{theorem}[Main Theorem 1; \id{mainTheorem1Spec}]\label{thm:main1}
+Let $c_1 \coloneqq \frac{1}{10000}$ and $c_2 \coloneqq 60$. For every integer $n \ge 1$:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item For every valid $(n+1)$-option MSSR instance $I$, there exists a valid finite-support randomized schedule $\mu$ that is $(e - c_1 n^{-2/3})$-competitive on $I$; hence $v_{n+1}^{\mathrm{rand}} \le e - c_1 n^{-2/3}$ and $\OB_n^{\mathrm{rand}} \le v_{n+1}^{\mathrm{rand}}$.
+  \item There exists a valid $n$-threshold universe $U$ and a probability distribution $p$ on $\{0,\dots,n-1\}$ such that every valid deterministic bid sequence $\mathbf{x}$ satisfies $\sum_{i=0}^{n-1} p_i \OBCost(\mathbf{x}, d_i)/d_i \ge e - c_2 n^{-2/3}$; hence $\OB_n^{\mathrm{rand}} \ge e - c_2 n^{-2/3}$.
+  \item There exists a valid $(n+1)$-option MSSR instance $I$, horizons $T_0, \dots, T_{n-1} > 0$, and a probability distribution $p$ on $\{0,\dots,n-1\}$ such that every valid deterministic schedule $s$ satisfies $\sum_{i=0}^{n-1} p_i \ALG_I(s, T_i)/\OPT_I(T_i) \ge e - c_2 n^{-2/3}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Upper bound: 50/50 mixture of rounded \texorpdfstring{\texttt{PhaseExp}}{PhaseExp} and linear-\texorpdfstring{$\eta$}{eta} renewal}\label{subsec:thm1-upper}
+
+Fix a valid $(n+1)$-option MSSR instance $I$ ($n \ge 1$) and let $H$ be its essential lower hull from Proposition~\ref{prop:hull} with checkpoints $0 < L_1 < \dots < L_\ell$ ($\ell \le n$). For any $y > 0$, define the local checkpoint count
+\[
+  m_H(y) \;\coloneqq\; \bigl|\{j \in \{1, \dots, \ell\} : y < L_j < e y\}\bigr| \;\le\; n.
+\]
+
+\begin{lemma}[Strategy 1: discrete $M$-phase rounded \texttt{PhaseExp}; \id{strategy1\_exists\_and\_bound}]\label{lem:s1}
+For every integer $M \ge 10$, there exists a valid finite-support randomized schedule $\mu_1$ on $I$ such that for every $T > 0$ with $y = \OPT_I(T)$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item if $y < L_1 / e^2$, then $\E[\ALG_I(\mu_1, T)] = y$;
+  \item if $L_1 / e^2 \le y \le L_\ell$, then $\E[\ALG_I(\mu_1, T)] \le \bigl(e - \frac{1}{2(m_H(y)+1)} + \frac{11}{M}\bigr) y$;
+  \item if $L_\ell < y$, then $\E[\ALG_I(\mu_1, T)] \le \bigl(e - \frac{1}{2} + \frac{11}{M}\bigr) y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Proof idea.} Running $M$ uniformly spaced exponential phases $Z_{a,k} = e^{u_0 + a/M + k}$ ($u_0 = \ln L_1 - 4$) gives exact zero-overhead cost for $y < L_1/e^2$, while on $[L_1/e^2, L_\ell]$ the stopping-phase rounding replaces $e^u$ by $\max(y, L_{\lfloor y e^u \rfloor_H})$ across the $m_H(y)+1$ subintervals of $[0, 1)$; Cauchy--Schwarz bounds the rounding saving from below by $\frac{1}{2(m_H(y)+1)}$ up to right-Riemann discretization error $\le 11/M$.
+
+Set $u_0 \coloneqq \ln L_1 - 4$ and choose $q \in \N$ with $q \ge \ln L_\ell - u_0 + 2$. For each phase $a \in \{0, \dots, M-1\}$, define $Z_{a,k} \coloneqq \exp(u_0 + a/M + k)$ ($0 \le k \le q$), let $p_a \le q$ be the minimal cutoff with $L_\ell \le Z_{a, p_a}$, and let $\mu_1$ be the uniform mixture over the $M$ target schedules of Proposition~\ref{prop:hull}. Since $Z_{a,0} \le L_1 e^{-3} < L_1$ and $Z_{a,1} < L_1$ whenever $Z_{a,0} \le y < L_1/e^2$, no non-zero option is bought before $T$ when $y < L_1/e^2$, giving (i).
+
+For $y \in [L_1/e^2, L_\ell]$, each phase $a$ stops at the unique index $m_a$ with $Z_{a, m_a - 1} \le y < Z_{a, m_a}$, so $x_a \coloneqq \ln(Z_{a, m_a}/y) \in (0, 1]$ permutes the $M$ grid bins $(r/M, (r+1)/M]$ bijectively. By~\eqref{eq:target-bound}, phase $a$ pays at most
+\[
+  \sum_{j=0}^{m_a - 1} Z_{a,j} + \max\!\bigl(y, L_{\lfloor y e^{x_a} \rfloor_H}\bigr)
+  \;\le\; \left(\frac{e^{x_a}}{e - 1} + e^{\lfloor x_a \rfloor_{\mathrm{pts}}}\right) y,
+\]
+where $\mathrm{pts} = \{\ln(L_j / y) : y < L_j < e y\} \subset (0, 1)$ has cardinality $m_H(y)$ and $\lfloor u \rfloor_{\mathrm{pts}} = \max(\{0\} \cup \{t \in \mathrm{pts} : t \le u\})$. Sorting $\{0\} \cup \mathrm{pts} \cup \{1\}$ into $0 = t_0 < t_1 < \dots < t_{m+1} = 1$ with gap lengths $\Delta_r = t_{r+1} - t_r$ ($\sum \Delta_r = 1$), the excess of the unrounded exponential over the rounded floor satisfies $e^u - e^{t_r} \ge u - t_r$ on $[t_r, t_{r+1})$, whose integral over $[t_r, t_{r+1})$ is $\frac{1}{2}\Delta_r^2$. Discretizing to the $M$-bin grid loses at most $O(1/M)$ per bin boundary and across the Riemann sum of $e^{x_a}/(e-1)$ (where $\frac{1}{M}\sum e^{x_a} \le e^{1/M}(e-1)$), yielding total discretization error $\le 11/M$ for all $M \ge 10$ (\id{discrete\_gap\_saving}, \id{strategy1\_core\_bound}). Cauchy--Schwarz gives $\sum_{r=0}^m \frac{1}{2}\Delta_r^2 \ge \frac{1}{2(m+1)}$, proving (ii). For $y > L_\ell$, note $m_H(L_\ell) = 0$ and $(A + y)/y \le (A + L_\ell)/L_\ell$ for $A \ge 0$, transferring (ii) at $y = L_\ell$ directly to (iii).
+\end{proof}
+
+\begin{lemma}[Strategy 2: heavy-block cover and linear-$\eta$ Abel renewal; \id{strategy2\_exists\_and\_bound}]\label{lem:s2}
+Let $K \ge 1$, $L \ge 20$ with $10n/K \le L$, $\beta \coloneqq 1/(2L)$, and $M \in \N$ with $M \ge 1000 L^2$. There exists a valid finite-support randomized schedule $\mu_2$ on $I$ such that for every $T > 0$ with $y = \OPT_I(T)$:
+\begin{equation}\label{eq:s2-bounds}
+  \E[\ALG_I(\mu_2, T)] \;\le\; \Bigl(e + \frac{1}{4}\beta^2\Bigr) y,
+  \quad\text{and if } m_H(y) > K\text{ then}\quad
+  \E[\ALG_I(\mu_2, T)] \;\le\; \Bigl(e - \frac{1}{5}\beta^2\Bigr) y.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Proof idea.} Thickening every integer bucket containing $> K/2$ log-checkpoints into 5-unit blocks yields a set $B \subset \Z$ of size $|B| \le 10n/K \le L$ that completely covers $[\lfloor \ln y \rfloor - 1, \lfloor \ln y \rfloor + 2]$ whenever $m_H(y) > K$. Defining cumulative heavy measure $\Phi_B(u) \in [0, L]$ and linear drift $\eta(u) = -\beta^2(\Phi_B(u) - L/2)$ slows the renewal grid inside heavy blocks so that discrete Abel summation extracts an exact $-\frac{1}{5}\beta^2$ heavy gain while limiting worst-case overshoot everywhere to $+\frac{1}{4}\beta^2$.
+
+For each $b \in \Z$, let $\mathrm{cnt}(b) \coloneqq |\{j \in \{1,\dots,\ell\} : b \le \ln L_j < b+1\}|$. Call $b$ \emph{heavy} if $2\,\mathrm{cnt}(b) > K$, and define the thickened block set $B \coloneqq \bigcup_{b \text{ heavy}} \{b-2, b-1, b, b+1, b+2\}$. Since $\sum_b \mathrm{cnt}(b) = \ell \le n$, there are at most $2n/K$ heavy integers, so $|B| \le 5 \cdot (2n/K) = 10n/K \le L$. Moreover, if $m_H(y) > K$ and $b_0 = \lfloor \ln y \rfloor$, then $(y, ey) \subset [e^{b_0}, e^{b_0+2})$, so $\mathrm{cnt}(b_0) + \mathrm{cnt}(b_0+1) \ge m_H(y) > K$; thus at least one of $b_0, b_0+1$ is heavy, ensuring $\{b_0-1, b_0, b_0+1, b_0+2\} \subseteq B$.
+
+Define the piecewise-linear cumulative measure $\Phi_B(u) \coloneqq \sum_{b \in B} \mathrm{clamp}_{[0,1]}(u - b) \in [0, |B|] \subseteq [0, L]$, which is $1$-Lipschitz, nondecreasing, and satisfies $\Phi_B(u_2) - \Phi_B(u_1) = u_2 - u_1$ whenever $\{\lfloor u_1 \rfloor, \dots, \lfloor u_2 \rfloor\} \subseteq B$. Set $\eta(u) \coloneqq -\beta^2(\Phi_B(u) - L/2)$; then $|\eta(u)| \le \beta^2(L/2) = \beta/4 \le 1/160$ everywhere, and $0 \le \eta(u_1) - \eta(u_2) \le \beta^2(u_2 - u_1)$ for $u_1 \le u_2$. Fix $x_0 \coloneqq \ln L_1 - 10$ (ensuring $x_{2M} < \ln L_1 - 2$) and define the micro-grid forward recursion $x_{r+1} \coloneqq x_r + (1 + \eta(x_r))/M$ ($r \ge 0$). Then $x_r$ is strictly increasing with step size in $[(1 - \beta/4)/M, (1 + \beta/4)/M]$. Taking $M$ phases $Z_{a, k} \coloneqq \exp(x_{kM + a})$ ($a \in \{0, \dots, M-1\}$) up to a cutoff covering $L_\ell$ yields a valid finite-support schedule $\mu_2$.
+
+For any $T > 0$ with $y = \OPT_I(T) = e^u \in [L_1/e^2, L_\ell]$, let $r^* \ge 2M$ satisfy $x_{r^*-1} \le u < x_{r^*}$, and set $N \coloneqq r^* + M$, $\eta_j \coloneqq \eta(x_j)$, and $c_j \coloneqq (1 + \eta_j)^{-1}$ (nondecreasing in $j$). Grouping all $M$ phases' geometric cost terms into a single micro-grid sum (\id{sum\_phases\_le\_micro\_sum}) bounds $\E[\ALG_I(\mu_2, T)] / y$ by $S(u) \coloneqq \frac{1}{M e^u} \sum_{j=0}^{N-1} e^{x_j}$. Using $e^{(1+\eta_j)/M} - 1 \ge (1+\eta_j)/M$ gives $\frac{1}{M}e^{x_j} \le c_j(e^{x_{j+1}} - e^{x_j})$, so discrete Abel summation (\id{abel\_sum\_diff}) divided by $e^u$ yields
+\[
+  S(u) \;\le\; c_{N-1} e^{x_N - u}
+  - \sum_{j=0}^{r^*-1} (c_{j+1} - c_j) e^{x_{j+1} - u}
+  - \sum_{j=r^*}^{N-2} (c_{j+1} - c_j) e^{x_{j+1} - u}.
+\]
+Define the forward drift excess $E \coloneqq \frac{1}{M}\sum_{k=r^*}^{N-1}(\eta_k - \eta_{N-1}) = \sum_{j=r^*}^{N-2}\frac{j+1-r^*}{M}(\eta_j - \eta_{j+1}) \in [0, (1+\beta/4)\beta^2]$. Since $x_N - u \le 1 + \eta_{N-1} + E + 2/M$, applying $e^\alpha/(1+\alpha) \le 1 + \frac{2}{3}\alpha^2$ ($|\alpha| \le 1/10$) and $M \ge 1000 L^2 = 250/\beta^2$ bounds the leading term by $c_{N-1} e^{x_N - u} \le e + \frac{16}{100}\beta^2 + e E$. We now extract both bounds (\id{strategy2\_abel\_bound}):
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Universal bound:} On the forward window $r^* \le j \le N - 2$, setting $s_j = (j+1-r^*)/M \in [0, 1]$ and applying $e s_j \le e^{s_j}$ cancels $+e E$ term-by-term against the forward Abel sum up to at most $e\beta(\eta_{r^*} - \eta_{N-1}) \le \frac{9}{100}\beta^2$. Combining gives
+  \[
+    S(u) \;\le\; e + \frac{1}{4}\beta^2 - \sum_{j=0}^{r^*-1} (c_{j+1} - c_j) e^{x_{j+1} - u} \;\le\; e + \frac{1}{4}\beta^2.
+  \]
+  \item \emph{Heavy bound:} When $\{b_0-1, b_0, b_0+1, b_0+2\} \subseteq B$, $\Phi_B$ grows with unit slope across $[u-1, u]$. Restricting the nonnegative backward Abel sum to the $M' \coloneqq \lfloor 4M/5 \rfloor$ indices $j \in [r^*-1-M', r^*-1)$ (which all lie in $[u-1, u]$), each step satisfies $\eta_j - \eta_{j+1} = \beta^2(x_{j+1} - x_j)$ and yields a backward lower bound $\ge \frac{9}{20}\beta^2$, leaving $S(u) \le e + (\frac{1}{4} - \frac{9}{20})\beta^2 = e - \frac{1}{5}\beta^2$.
+\end{itemize}
+Small ($y < L_1/e^2$) and large ($y > L_\ell$) levels follow by zero-buy equality and tail monotonicity, proving~\eqref{eq:s2-bounds}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main1}(a)]
+For $1 \le n \le 9$, apply Lemma~\ref{lem:s1} alone with $M = 1000$: since $m_H(y) \le n \le 9$, we have $\frac{1}{2(m_H(y)+1)} - \frac{11}{1000} \ge \frac{1}{20} - \frac{11}{1000} = \frac{39}{1000} > \frac{1}{10000} \ge c_1 n^{-2/3}$, closing all $1 \le n \le 9$.
+
+For $n \ge 10$, set $b \coloneqq n^{1/3} > 2$, $a \coloneqq n^{2/3} = b^2 > 4$, $K \coloneqq \lceil a \rceil$ (so $a \le K < \frac{5}{4}a$ and $K + 1 < \frac{3}{2}a$), and \emph{crucially} fix $L \coloneqq \max(10n/K, 20)$ (never $\max(|B|, 20)$, preventing collapse on sparse instances with $|B| = 0$). Then $8b \le L \le 10b$, so $\beta = 1/(2L)$ satisfies $\frac{1}{400} a^{-1} \le \beta^2 \le \frac{1}{256} a^{-1}$. Set $M \coloneqq \lceil 1000 L^2 \rceil \ge 400000$, which satisfies $\frac{11}{M} \le \frac{11}{250}\beta^2$. Let $\mu = \frac{1}{2}\mu_1 + \frac{1}{2}\mu_2$ be the 50/50 mixture of Lemmas~\ref{lem:s1} and~\ref{lem:s2}. At any $T > 0$ with $y = \OPT_I(T)$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Small ($y < L_1/e^2$):} $\frac{1}{2}(1) + \frac{1}{2}(e + \frac{1}{4}\beta^2) < e - c_1 a^{-1}$ since $e > 2.71$ and $\beta^2 < 10^{-3}$.
+  \item \emph{Light ($L_1/e^2 \le y \le L_\ell$, $m_H(y) \le K$):} $\frac{1}{2(m_H(y)+1)} \ge \frac{1}{3} a^{-1}$, so the mixture ratio is at most
+  \[
+    e - \frac{1}{6} a^{-1} + \frac{1}{2}\left(\frac{11}{250} + \frac{1}{4}\right)\beta^2
+    \;\le\; e - \left(\frac{1}{6} - \frac{147}{1000 \cdot 256}\right) a^{-1}
+    \;<\; e - \frac{1}{10000} a^{-1}.
+  \]
+  \item \emph{Heavy ($L_1/e^2 \le y \le L_\ell$, $m_H(y) > K$):} Lemma~\ref{lem:s2} saves $\frac{1}{5}\beta^2$, so the mixture ratio is at most
+  \[
+    e + \frac{1}{2}\left(\frac{11}{250} - \frac{1}{5}\right)\beta^2
+    \;=\; e - \frac{39}{500}\beta^2
+    \;\le\; e - \frac{39}{200000} a^{-1}
+    \;<\; e - \frac{1}{10000} a^{-1}.
+  \]
+  \item \emph{Tail ($y > L_\ell$):} Strategy~1 saves $\frac{1}{2}$ (since $m_H(L_\ell) = 0$), yielding $\le e - \frac{1}{4} + \frac{1}{2}(\frac{11}{250} + \frac{1}{4})\beta^2 < e - c_1 a^{-1}$.
+\end{itemize}
+Thus $v_{n+1}^{\mathrm{rand}} \le e - c_1 n^{-2/3}$ for all $n \ge 1$, and Proposition~\ref{prop:scalesep} gives $\OB_n^{\mathrm{rand}} \le v_{n+1}^{\mathrm{rand}}$.
+\end{proof}
+
+\subsection{Lower bound: quartic polynomial Yao-minimax dual}\label{subsec:thm1-lower}
+
+For $L > 0$, define the quartic dual profile $h(t) \coloneqq t^2(L - t)^2$ and its antiderivative $H(t) \coloneqq \frac{L^2}{3} t^3 - \frac{L}{2} t^4 + \frac{1}{5} t^5$ (so $H'(t) = h(t)$, $h(L) = 0$, $H(L) = L^5/30$, and $h(t) \le L^4/16$ on $[0, L]$).
+
+\begin{lemma}[Exponential-quadratic and quartic step bounds; \id{exp\_sub\_one\_ge\_quad}, \id{quartic\_step\_ineq}]\label{lem:quartic}
+The quartic profile $h(t) = t^2(L-t)^2$ satisfies two elementary bounds:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item For every $\Delta \ge 0$, $e^{\Delta - 1} \ge \Delta + \frac{1}{3}(\Delta - 1)^2$.
+  \item For all $L \ge 50$, $a \ge 4$, and $\Delta > 0$ with $a + \Delta \le L$,
+  \begin{equation}\label{eq:quartic-step}
+    e^{\Delta - 1} h(a) + \frac{1}{2}\bigl(h(a+\Delta) - h(a)\bigr) - \bigl(H(a+\Delta) - H(a)\bigr) \;\ge\; -12 L^2 \Delta.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Proof idea.} Inequality~(i) follows from $e^u \ge 1 + u + \frac{1}{2}u^2$ on $u \ge 0$ and $e^u \ge 1 + u + \frac{1}{2}u^2 + \frac{1}{6}u^3$ on $u \in [-1, 0]$ (since $\frac{1}{2} + \frac{1}{6}u \ge \frac{1}{3}$). For~(ii), when $\Delta \ge 4$, $e^{\Delta - 1} h(a)$ alone overwhelms $\int_a^{a+\Delta} h(t)\,dt$ because $h(a+s) \le e^{s/2} h(a)$ for $a \ge 4$; when $\Delta \in (0, 4]$, substituting~(i) into the quartic Taylor expansion lets $\frac{1}{3}(\Delta-1)^2 h(a)$ complete the square against $\frac{1}{2}h'(a)\Delta(1-\Delta)$ via $(h'(a))^2 = 4(L-2a)^2 h(a) \le 4L^2 h(a)$.
+
+For~(i), set $u = \Delta - 1 \ge -1$. If $u \ge 0$, then $e^u \ge 1 + u + \frac{1}{2}u^2 \ge 1 + u + \frac{1}{3}u^2 = \Delta + \frac{1}{3}(\Delta-1)^2$. If $-1 \le u < 0$, the alternating Taylor bound $e^u \ge 1 + u + \frac{1}{2}u^2 + \frac{1}{6}u^3 = \Delta + u^2(\frac{1}{2} + \frac{1}{6}u) \ge \Delta + \frac{1}{3}u^2$ holds since $u \ge -1$.
+
+For~(ii), first note that on $[a, L]$ with $a \ge 4$, $L - (a+s) \le L - a$, so $h(a+s)/h(a) \le (1 + s/a)^2 \le (1 + s/4)^2 \le e^{s/2}$ for every $s \ge 0$. If $\Delta \ge 4$, integrating $h(a+s) \le e^{s/2} h(a)$ gives $H(a+\Delta) - H(a) \le 2(e^{\Delta/2} - 1) h(a)$ and $\frac{1}{2}(h(a+\Delta) - h(a)) \ge -\frac{1}{2}h(a)$, so the left-hand side of~\eqref{eq:quartic-step} is at least $(e^{\Delta-1} - 2 e^{\Delta/2} + \frac{3}{2}) h(a) \ge 0$ (as $e^{\Delta-1} \ge 2 e^{\Delta/2}$ for $\Delta \ge 4$ because $e^{\Delta/2 - 1} \ge e > 2$). If $0 < \Delta \le 4$, expand the quartic $h(a+s) = h(a) + h'(a) s + \frac{1}{2}h''(a) s^2 + \frac{1}{6}h'''(a) s^3 + s^4$ exactly and integrate over $s \in [0, \Delta]$:
+\begin{multline*}
+  e^{\Delta-1} h(a) + \frac{1}{2}(h(a+\Delta)-h(a)) - \int_0^\Delta h(a+s)\,ds
+  \;=\; (e^{\Delta-1} - \Delta) h(a) + \frac{1}{2}\Delta(1-\Delta) h'(a) \\
+    + \left(\frac{\Delta^2}{4} - \frac{\Delta^3}{6}\right) h''(a)
+    + \left(\frac{\Delta^3}{12} - \frac{\Delta^4}{24}\right) h'''(a)
+    + \left(\frac{\Delta^4}{2} - \frac{\Delta^5}{5}\right).
+\end{multline*}
+By~(i) and $(h'(a))^2 = 4(L - 2a)^2 h(a) \le 4 L^2 h(a)$, completing the square gives
+\[
+  \frac{1}{3}(\Delta-1)^2 h(a) + \frac{1}{2}\Delta(1-\Delta) h'(a)
+  \;\ge\; -\frac{3}{16}\Delta^2 \frac{(h'(a))^2}{h(a)}
+  \;\ge\; -\frac{3}{4} L^2 \Delta^2
+  \;\ge\; -3 L^2 \Delta
+\]
+(valid also when $h(a) = 0$, as $h'(a) = 0$). On $0 \le a \le L$, exact polynomial bounds give $|h''(a)| = |2L^2 - 12La + 12a^2| \le 2L^2$ and $|h'''(a)| = |24a - 12L| \le 12L$. For $\Delta \in (0, 4]$ and $L \ge 50$, summing the remaining three terms gives at least $-\frac{5}{3} \cdot 2 L^2 \Delta - \frac{4}{3} \cdot 12 L \Delta - \frac{96}{5} \Delta \ge -9 L^2 \Delta$, and combining with $-3 L^2 \Delta$ yields~\eqref{eq:quartic-step}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main1}(b)--(c)]
+For $1 \le n \le 200$, $e - 60 n^{-2/3} < 2.72 - 60 \cdot 200^{-2/3} < 1$, so any valid $n$-threshold universe with any probability distribution (e.g.\ point mass at $d_0$) trivially forces ratio $\ge 1 \ge e - c_2 n^{-2/3}$.
+
+For $n \ge 201$, set $\delta \coloneqq 9 n^{-2/3}$ (so $0 < \delta \le 9 \cdot 201^{-2/3} < 0.27$), $k_0 \coloneqq \lceil 4/\delta \rceil$, $t_k \coloneqq (k + k_0)\delta$, and $L \coloneqq t_n = (n + k_0)\delta > n\delta = 9 n^{1/3} \ge 50$. Take the geometric universe $U = \{d_k = e^{k\delta}\}_{k=0}^{n-1}$ and unnormalized dual weights
+\[
+  \tilde{p}_k \;\coloneqq\; h(t_k) - e^{-\delta} h(t_{k+1}) \qquad (0 \le k < n).
+\]
+Since $t_k \ge t_0 \ge 4$, $h(t_{k+1})/h(t_k) \le (1 + \delta/4)^2 \le e^{\delta/2} < e^\delta$, so $\tilde{p}_k \ge 0$ for every $k < n$. Moreover, $\sum_{k=\ell}^{n-1} \tilde{p}_k / e^{k\delta}$ telescopes identically to $h(t_\ell)/e^{\ell\delta}$ (\id{sum\_dualWeight\_div\_geom}). By structural induction on any valid deterministic bid list $\mathbf{x}$ covering $\{d_\ell, \dots, d_{n-1}\}$ (\id{geom\_ob\_dual\_lower\_aux}): if the first bid $x_1$ covers $d_\ell, \dots, d_{m-1}$ (with $m > \ell$, so $x_1 \ge e^{(m-1)\delta}$), then $\Delta \coloneqq (m - \ell)\delta = t_m - t_\ell$ satisfies
+\[
+  x_1 \sum_{k=\ell}^{n-1} \frac{\tilde{p}_k}{e^{k\delta}}
+  \;\ge\; e^{(m-1-\ell)\delta} h(t_\ell)
+  \;=\; e^{1-\delta} \cdot e^{\Delta - 1} h(t_\ell),
+\]
+and applying~\eqref{eq:quartic-step} on $[t_\ell, t_m]$ telescopes cleanly across the remaining induction hypothesis on $[t_m, L]$ to give
+\[
+  \sum_{k=0}^{n-1} \tilde{p}_k \frac{\OBCost(\mathbf{x}, d_k)}{d_k}
+  \;\ge\; e^{1-\delta}\!\left(H(L) - H(t_0) + \frac{1}{2} h(t_0) - 12 L^2(L - t_0)\right).
+\]
+Meanwhile, since $h$ is unimodal on $[0, L]$ with maximum $L^4/16$ at $L/2$, comparing the Riemann sum $\sum_{k=0}^{n-1} \delta h(t_{k+1})$ with $H(L) - H(t_0)$ yields (\id{sum\_dualWeight\_bounds})
+\[
+  W \;\coloneqq\; \sum_{k=0}^{n-1} \tilde{p}_k \;=\; h(t_0) + (1 - e^{-\delta})\sum_{k=1}^{n-1} h(t_k)
+  \;\le\; h(t_0) + \frac{L^5}{30} + \frac{\delta L^4}{8}.
+\]
+Setting $p_k \coloneqq \tilde{p}_k / W$ ($\sum p_k = 1, p_k \ge 0$) and substituting $H(L) = L^5/30$, $t_0 \le 4 + \delta \le 4.3$, $\delta = 9 n^{-2/3}$, and $L \ge 9 n^{1/3}$ simplifies the ratio to $\ge e - 41 n^{-2/3} \ge e - 60 n^{-2/3}$ (\id{mainThm1\_lower\_ob\_large\_n}), proving~(b).
+
+Finally, for~(c), given $U$ and $p$ achieving Yao-minimax lower bound $e - 41 n^{-2/3}$ (for $n \ge 201$; trivial $1 \ge e - 60 n^{-2/3}$ for $n \le 200$), apply Proposition~\ref{prop:scalesep} with $\lambda > 0$ sufficiently small that $(1 + M\lambda)^{-1}(e - 41 n^{-2/3}) \ge e - 60 n^{-2/3}$: every valid deterministic schedule $s$ on $I(U, \lambda)$ satisfies $\sum_i p_i \ALG(s, T_i)/\OPT(T_i) \ge (1 + M\lambda)^{-1} \sum_i p_i \OBCost(\mathbf{x}(s), d_i)/d_i \ge e - 60 n^{-2/3}$.
+\end{proof}
+
+\section{Main Theorem 2: Randomized Level-Bidding, Power-Down Transfer, and \texorpdfstring{$O(n^2)$}{O(n\textasciicircum 2)} DAG LP}\label{sec:main2}
+
+\begin{theorem}[Main Theorem 2; \id{mainTheorem2Spec}]\label{thm:main2}
+The randomized MSSR, level-bidding, power-down, and finite-universe online-bidding ratios satisfy:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \textbf{Randomized level-bidding and power-down equivalence:} For every $n \ge 1$,
+  \[
+    v_{n+1}^{\mathrm{rand}} \;=\; W_n^{\mathrm{rand}} \;=\; \pd_{n+1}^{\mathrm{rand}},
+  \]
+  with $c_{\mathrm{rand}}^*(I) \le W_n^{\mathrm{rand}}$ for every valid $(n+1)$-option MSSR instance $I$, and for every valid $n$-threshold universe $U$ and $\varepsilon > 0$ there exists a valid $I$ with $c_{\mathrm{rand}}^*(I) \ge W^{\mathrm{rand}}(U) - \varepsilon$. For $n = 1$, $v_2^{\mathrm{rand}} = W_1^{\mathrm{rand}} = \frac{e}{e - 1}$.
+  \item \textbf{Exact $O(n^2)$ DAG unit-flow LP and strong duality:} For every $n \ge 1$ and valid $U = \{d_0 < \dots < d_{n-1}\}$, $\OB^{\mathrm{rand}}(U)$ equals both the primal value $\mathrm{LP}(U)$ of the unit-flow LP on the $(n+1)$-vertex forward DAG $\{0, \dots, n\}$:
+  \[
+    \min R \quad \text{s.t.}\quad f \ge 0,\ \text{unit } (0 \to n)\text{ flow},\ \sum_{u \le t,\; u < v} f(u, v) d_{v-1} \le R d_t\ (\forall t < n),
+  \]
+  and its Yao shortest-path dual $\mathrm{Dual}(U) = \sup_{p \in \Delta_n} \inf_{\mathbf{x}\text{ valid}} \sum_i p_i \OBCost(\mathbf{x}, d_i)/d_i$.
+  \item \textbf{Exact small-$n$ values and non-geometric separation:} $\OB_1^{\mathrm{rand}} = 1$; for every valid 2-threshold universe $U = \{d_0 < d_1\}$ with $a = d_1/d_0$, $\OB^{\mathrm{rand}}(U) = \frac{a^2}{a^2 - a + 1}$, attaining unique maximum $\OB_2^{\mathrm{rand}} = \frac{4}{3}$ at $a = 2$; and for $n = 3$, $\OB^{\mathrm{rand}}(\{1, 2, 4\}) = \frac{3}{2}$ while $\OB_3^{\mathrm{rand}} \ge \OB^{\mathrm{rand}}(\{1, \frac{12}{5}, \frac{102}{25}\}) = \frac{102}{67} = \frac{3}{2} + \frac{3}{134} > \frac{3}{2}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:main2}(a)}{Theorem 2(a)}: randomized level-bidding and directed power-down}\label{subsec:thm2a}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main2}(a)]
+\emph{Proof idea.} Given any MSSR instance $I$, simulating any level-bidding strategy on its essential-hull universe $U_H = \{L_1, \dots, L_\ell\}$ at inverse times $\tau_I(y_k)$ yields $\ALG \le \LBCost$ pointwise, hence $c_{\mathrm{rand}}^*(I) \le W^{\mathrm{rand}}(U_H) \le W_n^{\mathrm{rand}}$. Conversely, for any $n$-threshold universe $U$ and small $\lambda > 0$, any finite-support competitive schedule on $I(U, \lambda)$ cannot buy positive options at $t = 0$; pruning to strictly increasing options, clamping buy levels $\tilde{y}_k \in [d_{a_{k-1}}, d_{a_{k-1}+1}]$, and comparing at the schedule-independent shifted horizon $t'(y) = \tau_{I(U,\lambda)}((1+\sqrt{\lambda})y)$ proves $W^{\mathrm{rand}}(U) \le (1+(n+1)\lambda)(1+\sqrt{\lambda}) c_{\mathrm{rand}}^*(I(U,\lambda))$. Power-down transfers via $b_i = \mathrm{trans}(0, i) + \mathrm{trans}(i, 0)$.
+
+\textbf{Step 1 (Forward bound $c_{\mathrm{rand}}^*(I) \le W_n^{\mathrm{rand}}$).}
+Let $H$ be the essential hull of $I$ (Proposition~\ref{prop:hull}) with $\ell \le n$ checkpoints $U_H = \{L_1 < \dots < L_\ell\}$. Any valid pure level-bidding strategy $S = [(y_0, a_0), \dots, (y_{M-1}, a_{M-1})]$ on $U_H$ maps to the deterministic schedule $s(S) = [(\tau_I(y_0), o_{a_0+1}), \dots, (\tau_I(y_{M-1}), o_{a_{M-1}+1})]$. Monotonicity of $y_k$ and $\tau_I$ ensures $s(S)$ is valid. Inducting backwards on $S$ (\id{algCost\_schedOfLB\_le}), at each horizon $T \ge 0$ with $y = \OPT_I(T)$: if $y < y_0 \le L_1$ then $T < \tau_I(y_0)$ and $\ALG = T = y = \LBCost(S, y)$; if $y_k \le y < y_{k+1}$, all purchases up to $k-1$ cost at most $\sum_{j=0}^k y_j$ and the active option $o_{a_k+1}$ has cost $b_{o_{a_k+1}} + r_{o_{a_k+1}} T \le \max(y, L_{a_k+1})$, giving $\ALG_I(s(S), T) \le \LBCost(S, y)$. Averaging over any finite-support mixture gives $c_{\mathrm{rand}}^*(I) \le W^{\mathrm{rand}}(U_H)$. Extending $U_H$ (if $\ell < n$) to an $n$-point universe $U'$ and truncating strategies via \id{truncLBSteps} proves $W^{\mathrm{rand}}(U_H) \le W^{\mathrm{rand}}(U') \le W_n^{\mathrm{rand}}$.
+
+\textbf{Step 2 (Reverse scale-separated map $W^{\mathrm{rand}}(U) \le v_{n+1}^{\mathrm{rand}}$).}
+Fix a valid $n$-threshold universe $U$ and $\lambda \in (0, 1)$ with $\sqrt{\lambda} \le d_0 / (2\sum_{j=0}^{n-1} d_j)$. Consider $I = I(U, \lambda)$ from Proposition~\ref{prop:scalesep}. Notice $r_n = \lambda^n > 0$, so $\OPT_I : [0, \infty) \to [0, \infty)$ is strictly increasing and surjective onto $[0, \infty)$ (\id{scaleSep\_exists\_invOpt}). Let $\mu = \{(w_r, s_r)\}$ be any finite-support $R$-competitive mixture on $I$. For every $r$ with $w_r > 0$, no step $(t, o) \in s_r$ with $o > 0$ can occur at $t = 0$, since otherwise $\ALG_I(s_r, T) \ge b_o > 0$ as $T \to 0^+$ while $\OPT_I(T) = T \to 0$ (\id{no\_zero\_pos\_buy\_of\_competitive}). Pruning non-record-high options (\id{monotoneSteps}) only decreases $\ALG_I$ pointwise and yields strictly increasing options $0 < o_1 < \dots < o_m \le n$ with positive buy times $0 < t_1 \le \dots \le t_m$.
+
+Convert each pruned schedule to a Meng Def.~5.1 level-bidding strategy $S(s_r) = [(\tilde{y}_0, a_0), \dots]$ (\id{lbOfMono}) by setting $a_k = o_{k+1} - 1$, clamping $\tilde{y}_0 = \min(\OPT_I(t_1), d_0)$ and
+\[
+  \tilde{y}_k \;=\; \min\!\bigl(\max(\OPT_I(t_{k+1}), d_{a_{k-1}}),\; d_{a_{k-1}+1}\bigr) \qquad (k \ge 1),
+\]
+and appending a final jump to $n-1$ at $d_{a_{\mathrm{last}}+1}$ if $a_{\mathrm{last}} < n-1$ (or $[(d_0, n-1)]$ if empty). For any stopping level $y \in (0, d_{n-1}]$ (sufficient for competitiveness by \id{isRandLBCompetitive\_of\_le\_last}), define the \emph{schedule-independent} shifted horizon $t'(y) > 0$ by $\OPT_I(t'(y)) = (1 + \sqrt{\lambda}) y$. Whenever $d_a \le y$, option $a+1$ gives $(1+\sqrt{\lambda}) y = \OPT_I(t'(y)) \le d_a + \lambda^{a+1} t'(y) \le y + \lambda^{a+1} t'(y)$, so the forcing bound $\lambda^a t'(y) \ge d_a / \sqrt{\lambda} \ge 2 \sum_{j=0}^{n-1} d_j \ge \LBCost(S(s_r), y)$ holds (\id{scaleSep\_forcing\_bound}). Checking every case of clamping along $s_r$ (\id{lbCostAux\_lbOfMono\_le}) yields the pointwise inequality
+\[
+  \LBCost(S(s_r), y) \;\le\; \bigl(1 + (n+1)\lambda\bigr)\, \ALG_I(s_r, t'(y)).
+\]
+Averaging over $w_r$ gives $\E[\LBCost(\tilde{\mu}, y)] \le (1 + (n+1)\lambda)(1 + \sqrt{\lambda}) R y$, hence $W^{\mathrm{rand}}(U) \le (1+(n+1)\lambda)(1+\sqrt{\lambda}) c_{\mathrm{rand}}^*(I(U, \lambda))$ (\id{wRandUniv\_le\_scaleSep\_cRandInst}). Letting $\lambda \to 0^+$ yields $c_{\mathrm{rand}}^*(I(U, \lambda)) \ge W^{\mathrm{rand}}(U) - \varepsilon$ and $W_n^{\mathrm{rand}} \le v_{n+1}^{\mathrm{rand}}$, completing $v_{n+1}^{\mathrm{rand}} = W_n^{\mathrm{rand}}$.
+
+\textbf{Step 3 (Classical $n = 1$ recovery and directed power-down transfer).}
+For $n = 1$ ($U = \{d_0\}$, scale-invariant to $d_0 = 1$), discretizing the exponential distribution $p_k \propto e^{k/M}$ on $\{k/M\}_{k=1}^M$ and its Yao dual ($r_k \propto e^{-k/M}$) on $\{k/M\}_{k=1}^M$ via telescoping geometric sums (\id{wRandUniv\_one\_le\_approx}, \id{le\_wRandUniv\_one\_approx}) sandwiches $W^{\mathrm{rand}}(U)$ between $(1 + 1/M)^{-1}\frac{e}{e-1}$ and $(1 + 1/M)\frac{e}{e-1}$ for all $M \ge 1$, giving $v_2^{\mathrm{rand}} = W_1^{\mathrm{rand}} = \frac{e}{e-1}$ (recovering~\cite{karlin1994}).
+
+For directed quasi-metric power-down (\id{pdRand\_eq\_vRand}), any valid power-down instance $P = (r, \mathrm{trans})$ induces the valid MSSR instance $I_P = (B, r)$ with $B_i = \mathrm{trans}(0, i) + \mathrm{trans}(i, 0)$ (having identical offline optimum). By the triangle inequality $\mathrm{trans}(i, j) \le \mathrm{trans}(i, 0) + \mathrm{trans}(0, j)$, every pruned monotone schedule $s$ satisfies $\ALG_P^{\mathrm{pd}}(s, T) \le \ALG_{I_P}(s, T)$ pointwise (\id{pdAlgCostAux\_le\_mssrOfPD}), giving $c_{\mathrm{rand}}^{\mathrm{pd}}(P) \le c_{\mathrm{rand}}^*(I_P)$ and $\pd_{n+1}^{\mathrm{rand}} \le v_{n+1}^{\mathrm{rand}}$. Conversely, any valid MSSR instance $I = (b, r)$ embeds as a valid directed power-down instance $P_I$ with $\mathrm{trans}(i, j) = 0$ if $i = j$ or $j = 0$ and $\mathrm{trans}(i, j) = b_j$ otherwise (satisfying the triangle inequality since $b_j \ge 0$), where every schedule $s$ satisfies $\ALG_I(\mathrm{monotoneSteps}(s), T) \le \ALG_{P_I}^{\mathrm{pd}}(s, T)$ (\id{algCostAux\_le\_pdOfMSSR}), giving $v_{n+1}^{\mathrm{rand}} \le \pd_{n+1}^{\mathrm{rand}}$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:main2}(b)--(c)}{Theorem 2(b)-(c)}: \texorpdfstring{$O(n^2)$}{O(n\textasciicircum 2)} DAG unit-flow LP and small-\texorpdfstring{$n$}{n} values}\label{subsec:thm2bc}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main2}(b)--(c)]
+\emph{Proof idea.} Any deterministic bid sequence compresses cleanly to a canonical increasing path from $0$ to $n$ in the forward DAG $\{0, \dots, n\}$ whose flow cost is $\le \OBCost$, giving $\mathrm{LP}(U) \le \OB^{\mathrm{rand}}(U)$. Conversely, any DAG unit flow $f$ is realized exactly by a finite-support randomized bid strategy built by backward induction as a Markov chain on $\{0, \dots, n\}$ ($\OB^{\mathrm{rand}}(U) \le \mathrm{LP}(U)$). Separating the compact convex image of flow-ratio vectors from the nonpositive orthant in $\R^n$ establishes zero duality gap $\mathrm{LP}(U) = \mathrm{Dual}(U)$, after which exact rational primal/dual certificates settle $n = 1, 2, 3$.
+
+Fix $n \ge 1$ and valid $U = \{d_0 < \dots < d_{n-1}\}$. Weak duality $\mathrm{Dual}(U) \le \OB^{\mathrm{rand}}(U)$ holds by swapping finite sums. For $\mathrm{LP}(U) \le \OB^{\mathrm{rand}}(U)$, define for any real bid $x$ its coverage count $\mathrm{cov}(x) \coloneqq |\{i < n : d_i \le x\}| \in \{0, \dots, n\}$. Scanning a valid bid sequence $\mathbf{x}$ and keeping only strictly increasing coverage counts yields a strictly increasing path $0 = v_0 < v_1 < \dots < v_r = n$; placing unit flow $1$ along each edge $(v_j, v_{j+1})$ gives a valid DAG unit flow whose cost at every $d_t$ is $\sum_{v_j \le t} d_{v_{j+1}-1} \le \OBCost(\mathbf{x}, d_t)$ (since each kept bid $x \ge d_{v_{j+1}-1}$, \id{canonPathFlow\_valid\_and\_le}). Taking convex combinations of flows over any finite-support mixture proves $\mathrm{LP}(U) \le \OB^{\mathrm{rand}}(U)$.
+
+For the reverse inequality $\OB^{\mathrm{rand}}(U) \le \mathrm{LP}(U)$, given any valid DAG unit flow $f$, define outflow $F(k) \coloneqq \sum_{j > k} f(k, j)$ and transition probabilities $P(k, j) \coloneqq f(k, j) / F(k)$ when $F(k) > 0$ (and arbitrary point mass at $n$ when $F(k) = 0$). By backward induction on $k = n, n-1, \dots, 0$ (\id{dagMarkovVal\_realized}), prepending bid $d_{j-1}$ with probability $P(k, j)$ to the already-realized randomized strategy from vertex $j$ yields a valid finite-support strategy $\mu_k$ whose expected cost at every $d_t$ ($t \ge k$) satisfies the exact Bellman recursion
+\[
+  V(t, k) \;=\; \sum_{j > k} P(k, j)\,\bigl(d_{j-1} + V(t, j)\bigr) \quad (k \le t),
+  \qquad
+  V(t, k) \;=\; 0 \quad (k > t).
+\]
+Multiplying by $F(k)$ and summing over $k \le t$ using flow conservation $F(k) = \sum_{i < k} f(i, k)$ telescopes identically to $V(t, 0) = \sum_{u \le t,\; u < v} f(u, v) d_{v-1} = \mathrm{dagFlowCost}(U, f, t)$ (\id{dagMarkovVal\_zero\_eq\_dagFlowCost}). Hence $\OB^{\mathrm{rand}}(U) \le \mathrm{LP}(U)$.
+
+For strong LP duality $\mathrm{LP}(U) \le \mathrm{Dual}(U)$, let $R^* = \mathrm{LP}(U)$ and take any $\gamma < R^*$. The set $\mathcal{F}$ of valid DAG unit flows is a nonempty compact convex subset of $\R^{(n+1)^2}$ (each $f(u, v) \in [0, 1]$). Hence the image $K = \{v(f) \in \R^n : f \in \mathcal{F}\}$, where $v_t(f) = \mathrm{dagFlowCost}(U, f, t)/d_t - \gamma$, is compact and convex and disjoint from the closed cone $(-\infty, 0]^n$ (by minimality of $R^*$). By Hahn--Banach geometric separation in finite-dimensional $\R^n$ (\id{obDAGLPVal\_le\_obDAGDualVal}), there exists $p \in \R_{\ge 0}^n$ with $\sum_t p_t = 1$ and $\sum_t p_t v_t(f) \ge 0$ for all $f \in \mathcal{F}$, i.e., $\sum_t p_t \mathrm{dagFlowCost}(U, f, t)/d_t \ge \gamma$. Evaluating on canonical path flows shows $\sum_t p_t \OBCost(\mathbf{x}, d_t)/d_t \ge \gamma$ for every valid bid list $\mathbf{x}$, so $\mathrm{Dual}(U) \ge \gamma$. Letting $\gamma \to R^*$ closes $\OB^{\mathrm{rand}}(U) = \mathrm{LP}(U) = \mathrm{Dual}(U)$.
+
+Finally, for~(c):
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $n = 1$: $f(0, 1) = 1$ and $p_0 = 1$ certify $\OB_1^{\mathrm{rand}} = 1$.
+  \item $n = 2$: For $U = \{d_0, d_1\}$ with $a = d_1/d_0 > 1$ and $D = a^2 - a + 1 > 0$, the primal flow $f(0, 1) = f(1, 2) = a(a-1)/D$, $f(0, 2) = 1/D$ and dual $p = (1/D, a(a-1)/D)$ both yield exact value $a^2/D$, and $\frac{4}{3} - \frac{a^2}{a^2-a+1} = \frac{(a-2)^2}{3(a^2-a+1)} \ge 0$ with equality uniquely at $a = 2$, proving $\OB_2^{\mathrm{rand}} = 4/3$.
+  \item $n = 3$: Example~\ref{ex:ob3} provides the exact primal unit flows and matching dual distributions certifying $\OB^{\mathrm{rand}}(\{1, 2, 4\}) = 3/2$ and $\OB^{\mathrm{rand}}(\{1, \frac{12}{5}, \frac{102}{25}\}) = \frac{102}{67} = \frac{3}{2} + \frac{3}{134} \le \OB_3^{\mathrm{rand}}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Main Theorem 3: Deterministic Online Bidding Spectral Theorem and Dichotomy}\label{sec:main3}
+
+\begin{theorem}[Main Theorem 3; \id{mainTheorem3Spec}]\label{thm:main3}
+The deterministic finite-universe online-bidding ratios $\OB_n$ satisfy:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \textbf{Spectral formula and strict monotonicity:} For every integer $n \ge 1$,
+  \[
+    \OB_n \;=\; \max_{p \in \Tcal_n} \rho(B_p)
+    \qquad\text{and}\qquad
+    \OB_n \;<\; \OB_{n+1}.
+  \]
+  \item \textbf{Lag-1 spectral formula:} For every $m \ge 1$, the lag-1 Catalan table $p_{\mathrm{lag\text{-}1}}(j) = j - 1$ ($1 \le j < m$) satisfies $\rho(B_{\mathrm{lag\text{-}1}, m}) = 1 + 2\cos\!\left(\frac{2\pi}{m+3}\right)$.
+  \item \textbf{Exact $n \le 6$ vs.\ $n \ge 7$ dichotomy and $\OB_{13} > 3$:} For every $1 \le n \le 6$, $\OB_n = 1 + 2\cos\!\left(\frac{2\pi}{n+3}\right)$; for every $n \ge 7$, $\OB_n > 1 + 2\cos\!\left(\frac{2\pi}{n+3}\right)$; and $\OB_{13} > 3$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Primitivity, Perron--Frobenius, strict extension, and \texorpdfstring{$\OB_n = \max_{p \in \Tcal_n}\rho(B_p)$}{OB\_n = max rho(B\_p)}}\label{subsec:thm3a}
+
+\begin{lemma}[Primitivity, monotone Perron vector, and strict extension; \id{bMatrix\_perron\_exists}, \id{exists\_catalan\_ext\_strict}]\label{lem:perron-b}
+For every $m \ge 1$ and $p \in \Tcal_m$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item $(B_p)^{2m}$ has strictly positive entries everywhere, and $B_p$ preserves the cone of nonnegative nondecreasing vectors.
+  \item There exists a strictly positive, strictly increasing eigenvector $x \in \R_{>0}^m$ satisfying $B_p x = \rho(B_p) x$, with $\rho(B_p) \ge 1$ (and $\rho(B_p) > 1$ whenever $m \ge 2$).
+  \item Extending $p$ to $p' \in \Tcal_{m+1}$ by $p'(m) \coloneqq m-1$ and $p'(m+1) \coloneqq m+1$ yields $\rho(B_p) < \rho(B_{p'})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Proof idea.} Every row $i$ of $B_p$ contains column $q_p(i) - 1 \ge \min(i+1, m-1)$ (moving right to $m-1$), row $m-1$ hits $m-1$ (self-loop), and every $i \ge 1$ hits $i-1$ (moving left to $0$), so $(B_p)^{2m} > 0$. Maximizing the Collatz--Wielandt lower quotient $\min_i (B_p v)_i / v_i$ on the compact unit simplex image $(B_p)^{2m}(\Delta_m)$ yields a strictly positive Perron eigenvector $x$, whose strict monotonicity follows from $(B_p x)_i$ strictly increasing in $i$. For the 1-step extension $p'$, setting $x'_i = x_i$ ($i < m$) and $x'_m = x_{m-1}$ gives $B_{p'} x' \ge \rho x'$ with strict inequality in the top coordinate, so $(B_{p'})^{2(m+1)} x' > \rho^{2(m+1)} x'$.
+
+For~(i), from $q_p(i) > i$ (and $q_p(i) \ge i+2$ when $i+1 < m$ because $p(i+1) \le i$), each vertex $i < m-1$ has a directed edge in $B_p$ to $q_p(i)-1 \ge i+1$, vertex $m-1$ has a self-loop ($q_p(m-1) - 1 = m-1$), and each $i \ge 1$ has an edge to $i-1$ ($c = i \in \mathrm{anc}_p(i)$). Walking right to $m-1$, looping, and walking left reaches any $j$ from any $i$ in exactly $2m$ steps, proving $(B_p)^{2m} > 0$. Monotonicity preservation follows from $q_p$ nondecreasing and $\mathrm{anc}_p$ prefix sums nondecreasing on nonnegative nondecreasing vectors (\id{bMatrix\_mulVec\_mono}).
+
+For~(ii), let $K = \{v \in \R_{\ge 0}^m : \sum_i v_i = 1,\ v \text{ nondecreasing}\}$ and define the continuous Collatz--Wielandt functional $\phi(w) = \min_i (B_p w)_i / w_i$ on the compact set $K' = \{(B_p)^{2m} v / \|(B_p)^{2m} v\|_1 : v \in K\} \subset \R_{>0}^m$. Let $x \in K'$ attain the maximum $\lambda = \max_{K'} \phi$. Then $B_p x \ge \lambda x$; if $(B_p x)_i > \lambda x_i$ for some $i$, then $(B_p)^{2m}(B_p x - \lambda x) > 0$, contradicting maximality of $\lambda$ at the normalized vector $x' \propto (B_p)^{2m}(B_p x) \in K'$. Thus $B_p x = \lambda x$, which immediately implies $\lambda = \rho(B_p)$ by the Collatz--Wielandt inequalities $\lambda \le \rho(B_p) \le \lambda$. Since $x$ is strictly positive and nondecreasing, for any $i < j$, $(B_p x)_j - (B_p x)_i \ge x_{j-1} > 0$, so $x$ is strictly increasing. For $m \ge 2$, $(B_p x)_1 = x_0 + x_{q_p(1)-1} > x_1$, forcing $\rho(B_p) > 1$.
+
+For~(iii), define $p' \in \Tcal_{m+1}$ by $p'(j) = p(j)$ for $j < m$, $p'(m) = m-1$, and $p'(m+1) = m+1$. Then $q_{p'}(i) = q_p(i)$ for $i < m-1$, $q_{p'}(m-1) \ge m$, and $q_{p'}(m) = m+1$. Extending the Perron vector $x$ of $B_p$ by $x'_i = x_i$ ($i < m$) and $x'_m = x_{m-1}$ yields $(B_{p'} x')_i \ge (B_p x)_i = \rho x'_i$ for $i < m$ and $(B_{p'} x')_m = x_{m-1} + (B_p x)_{m-1} = (1 + \rho) x_{m-1} > \rho x'_m$. Since $(B_{p'})^{2(m+1)} > 0$, applying $(B_{p'})^{2(m+1)}$ yields strict inequality in every coordinate, hence $\rho(B_{p'}) > \rho(B_p)$ (\id{exists\_catalan\_ext\_strict}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main3}(a)--(b)]
+\textbf{Proof of~(a):} For any $p \in \Tcal_n$, let $x \in \R_{>0}^n$ be the strictly increasing Perron eigenvector of $B_p$ from Lemma~\ref{lem:perron-b}(ii), and set $U_p \coloneqq \{x_0 < x_1 < \dots < x_{n-1}\}$. We claim $\OB(U_p) \ge \rho(B_p)$ (\id{exists\_univ\_ge\_spectralRadius}). Indeed, let $\mathbf{b}$ be any valid deterministic $R$-competitive bid sequence on $U_p$. Using the Perron relation $\sum_{c \in \mathrm{anc}_p(i)} x_{c-1} + x_{q_p(i)-1} = \rho(B_p) x_i$, induction on the cover step shows that if $R < \rho(B_p)$ then every prefix sum of bids stays strictly below the table-predicted threshold, leading to contradiction at the top element $x_{n-1}$. Thus $\OB(U_p) \ge \rho(B_p)$ and hence $\OB_n \ge \max_{p \in \Tcal_n} \rho(B_p)$.
+
+Conversely, let $M_n \coloneqq \max_{1 \le m \le n} \max_{p \in \Tcal_m} \rho(B_p)$. By Lemma~\ref{lem:perron-b}(iii), $\max_{p \in \Tcal_m} \rho(B_p)$ is strictly increasing in $m$, so $M_n = \max_{p \in \Tcal_n} \rho(B_p)$. Fix any valid $n$-threshold universe $U = \{d_0 < \dots < d_{n-1}\}$, and consider any $R > M_n$. Following Meng's greedy dynamic program (\id{obDetUniv\_le\_of\_spectral\_bound}), define the minimum total cost $A_j$ of a valid $R$-competitive bid sequence covering $\{d_0, \dots, d_{j-1}\}$ (with $A_0 = 0$) by $A_j = \min_{0 \le p < j,\, A_p + d_{j-1} \le R d_p} (A_p + d_{j-1})$. If at every step $j \in \{1, \dots, n\}$ a feasible predecessor $p(j) < j$ exists, then $A_n < \infty$ produces an $R$-competitive bid sequence on $U$. Otherwise, let $m \le n$ be the minimal index where no feasible predecessor exists, and extract the nondecreasing parent table $p \in \Tcal_m$ recording the optimal predecessors on $1 \le j < m$. By minimality of $A_j$, every $i < m$ violates feasibility for $q_p(i)$: $A_i + d_{q_p(i)-1} > R d_i$, while expanding $A_i = \sum_{c \in \mathrm{anc}_p(i)} d_{c-1}$ yields $(B_p d)_i > R d_i$ for all $i < m$. By Collatz--Wielandt (\id{lt\_spectralRadius\_of\_cw}), $\rho(B_p) > R > M_n$, contradiction. Letting $R \to M_n^+$ yields $\OB(U) \le M_n$ for all $U$, hence $\OB_n = \max_{p \in \Tcal_n} \rho(B_p)$, and Lemma~\ref{lem:perron-b}(iii) immediately gives $\OB_n < \OB_{n+1}$.
+
+\textbf{Proof of~(b):} For the lag-1 table $p_{\mathrm{lag\text{-}1}} \in \Tcal_m$, $q(i) = \min(i + 2, m)$ and $\mathrm{anc}(i) = \{1, \dots, i\}$, so $(B_{\mathrm{lag\text{-}1}, m} w)_i = \sum_{k=0}^{i-1} w_k + w_{\min(i+1, m-1)}$. Set $\theta \coloneqq \frac{\pi}{m+3} \in (0, \frac{\pi}{4}]$, $R \coloneqq 1 + 2\cos(2\theta) > 0$, and $w_k \coloneqq (2\cos\theta)^k \sin((k+2)\theta)$ ($0 \le k < m$). Since $0 < (k+2)\theta \le (m+1)\frac{\pi}{m+3} < \pi$, every $w_k > 0$. By induction on $k < m$, the identity $\sin((k+2)\theta) + \sin(k\theta) = 2\cos\theta\sin((k+1)\theta)$ telescopes the ancestor sum identically to
+\[
+  \sum_{r=0}^{k-1} w_r \;=\; (2\cos\theta)^k \sin(k\theta).
+\]
+For every $i < m-1$, substituting $\sin(i\theta) + 2\cos\theta\sin((i+3)\theta) = (1 + 2\cos(2\theta))\sin((i+2)\theta)$ yields $(B_{\mathrm{lag\text{-}1},m} w)_i = R w_i$. At the boundary $i = m-1$, using $(m+3)\theta = \pi$ gives $\sin((m-1)\theta) = \sin(4\theta) = 2\sin(2\theta)\cos(2\theta)$ and $\sin((m+1)\theta) = \sin(2\theta)$, so $(B_{\mathrm{lag\text{-}1},m} w)_{m-1} = (2\cos\theta)^{m-1}(\sin(4\theta) + \sin(2\theta)) = R w_{m-1}$. Since $w > 0$, Collatz--Wielandt gives $\rho(B_{\mathrm{lag\text{-}1}, m}) = 1 + 2\cos(\frac{2\pi}{m+3})$ (\id{lag1\_spectral\_formula}).
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:main3}(c)}{Theorem 3(c)}: exact \texorpdfstring{$n \le 6$ vs.\ $n \ge 7$}{n <= 6 vs. n >= 7} dichotomy}\label{subsec:thm3c}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main3}(c)]
+\emph{Proof idea.} For $n \le 6$, the Catalan numbers $C_1, \dots, C_6$ are $1, 1, 2, 5, 14, 42$, giving $65$ total tables ($6$ lag-1 and $59$ non-lag-1). Each of the $59$ non-lag-1 tables is certified strictly below the 6th-order cosine Taylor lower bound of $1 + 2\cos(\frac{2\pi}{n+3})$ via an explicit positive integer Collatz--Wielandt vector checked in exact $\N$ arithmetic. For $n \ge 7$, a single uniform family of lag-2 middle tables $p_n = (0, 0, 1, 1, 2, \dots, n-4, n-2, n)$ with 7 positive integer CW vectors ($n = 7..13$) breaks the lag-1 curve for $7 \le n \le 12$ and crosses $3$ at $n = 13$, closing all $n \ge 13$ by strict monotonicity.
+
+\textbf{Upper dichotomy ($1 \le n \le 6$):} For $n = 1, 2$, $\Tcal_n$ contains only the lag-1 table ($p(0)=0, p(1)=0, p(2)=2$ is unique for $n=2$). For $n \in \{3, 4, 5, 6\}$, exhaustive enumeration of $\Tcal_n$ (\id{enumCatalan}, proved complete in \id{toTableList\_mem\_enumCatalan}) yields $2, 5, 14, 42$ tables (hence $1, 4, 13, 41$ non-lag-1 tables, $59$ total). For every non-lag-1 table $p \in \Tcal_n$, \id{MultislopeSki/DetOBCerts.lean} exhibits a positive integer vector $w \in \N_{>0}^n$ satisfying $\mathrm{den}_n \cdot (B_p w)_i \le \mathrm{num}_n \cdot w_i$ for all $0 \le i < n$, with rational thresholds $\frac{\mathrm{num}_n}{\mathrm{den}_n}$ equal to
+\[
+  n=3:\ \frac{19}{10}, \qquad
+  n=4:\ \frac{22}{10}, \qquad
+  n=5:\ \frac{24}{10}, \qquad
+  n=6:\ \frac{253}{100}.
+\]
+Using $\pi < 3.1416$ and the 6th-order alternating Taylor bound $\cos x \ge 1 - \frac{x^2}{2} + \frac{x^4}{24} - \frac{x^6}{720}$ ($x \ge 0$), every threshold satisfies $\frac{\mathrm{num}_n}{\mathrm{den}_n} \le 1 + 2\cos(\frac{2\pi}{n+3})$ (e.g.\ at $n = 6$, $2.53 < 2.5320\dots = 1 + 2\cos(2\pi/9)$). By Theorem~\ref{thm:main3}(a)--(b) and Collatz--Wielandt, $\OB_n = 1 + 2\cos(\frac{2\pi}{n+3})$ for all $1 \le n \le 6$.
+
+\textbf{Lower dichotomy ($n \ge 7$) and $\OB_{13} > 3$:} For each $7 \le n \le 13$, define the valid Catalan table $p_n \in \Tcal_n$ by $p_n(0) = p_n(1) = 0$, $p_n(2) = p_n(3) = 1$, $p_n(j) = j - 2$ for $4 \le j \le n-2$, $p_n(n-1) = n-2$, and $p_n(n) = n$ (note $p_7$ reproduces Meng's $(0, 1, 1, 2, 3, 5)$ on $1..6$ verbatim). Table~\ref{tab:cw7-13} lists the 7 explicit positive integer vectors $w_n \in \N_{>0}^n$ satisfying $\mathrm{den}_n \cdot (B_{p_n} w_n)_i > \mathrm{num}_n \cdot (w_n)_i$ strictly in every coordinate $0 \le i < n$.
+
+\begin{table}[t]
+\centering
+\caption{Seven exact integer Collatz--Wielandt certificates closing $\OB_n > 1 + 2\cos(\frac{2\pi}{n+3})$ for all $n \ge 7$ and $\OB_{13} > 3$.}
+\label{tab:cw7-13}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+$n$ & Certified LB $\frac{\mathrm{num}_n}{\mathrm{den}_n}$ & Lag-1 value $1 + 2\cos(\frac{2\pi}{n+3})$ & Positive integer CW vector $w_n$ ($\mathrm{den}_n B_{p_n} w_n > \mathrm{num}_n w_n$) \\
+\midrule
+$7$  & $21/8 = 2.6250$   & $2.6180\dots$ & $(400, 1051, 1699, 2360, 3012, 4101, 5662)$ \\
+$8$  & $100/37 = 2.7027$ & $2.6825\dots$ & $(91, 249, 447, 586, 877, 1057, 1463, 2000)$ \\
+$9$  & $119/43 = 2.7674$ & $2.7321\dots$ & $(67, 187, 321, 457, 646, 895, 1099, 1474, 2000)$ \\
+$10$ & $110/39 = 2.8205$ & $2.7709\dots$ & $(11, 32, 58, 81, 123, 163, 229, 276, 371, 500)$ \\
+$11$ & $106/37 = 2.8649$ & $2.8019\dots$ & $(8, 23, 41, 60, 90, 127, 171, 233, 282, 373, 500)$ \\
+$12$ & $119/41 = 2.9024$ & $2.8271\dots$ & $(5, 16, 29, 43, 66, 92, 132, 174, 237, 284, 374, 500)$ \\
+$13$ & $3/1 = 3.0000$    & $2.8478\dots$ & $(15, 46, 83, 124, 190, 275, 388, 541, 712, 958, 1147, 1502, 2000)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Using $\pi > 3.1415$ and the 4th-order Taylor upper bound $\cos x \le 1 - \frac{x^2}{2} + \frac{x^4}{24}$ ($x \ge 0$), every $7 \le n \le 12$ satisfies $1 + 2\cos(\frac{2\pi}{n+3}) < \frac{\mathrm{num}_n}{\mathrm{den}_n} < \rho(B_{p_n}) \le \OB_n$. At $n = 13$, $B_{p_{13}} w_{13} > 3 w_{13}$ certifies $\OB_{13} \ge \rho(B_{p_{13}}) > 3$. Finally, for every $n \ge 13$, strict monotonicity (Theorem~\ref{thm:main3}(a)) yields $\OB_n \ge \OB_{13} > 3 > 1 + 2\cos(\frac{2\pi}{n+3})$.
+\end{proof}
+
+\section{Main Theorem 4: Universal Spectral Structure toward Conjecture~7.1}\label{sec:main4}
+
+For any $m \ge 2$, $p \in \Tcal_m$, and $R > 1$, let $\Lambda \coloneqq R - 1 > 0$ and $\gamma \coloneqq 1/\Lambda > 0$. Define the $m \times m$ \emph{unsigned 3-term elimination matrices} $M_p^{(B)}(R)$ and $M_p^{(C)}(R)$ row-by-row for $0 \le i < m$ by
+\begin{align}
+  \bigl(M_p^{(B)}(R) x\bigr)_i &\coloneqq
+  \begin{cases}
+    \frac{1}{R} x_{q_p(0)-1}, & i = 0, \\[2pt]
+    \frac{1}{R} x_{q_p(i)-1} + \frac{1}{R} x_{i-1}, & i \ge 1,\ p(i) = 0, \\[2pt]
+    \frac{1}{R+1} x_{q_p(i)-1} + \frac{R}{R+1} x_{p(i)} + \frac{1}{R+1} x_{i-1}, & i \ge 1,\ p(i) \ge 1,
+  \end{cases} \label{eq:mB} \\
+  \bigl(M_p^{(C)}(R) x\bigr)_i &\coloneqq
+  \begin{cases}
+    \frac{1}{\Lambda} x_{q_p(0)-1}, & i = 0, \\[2pt]
+    \frac{1}{\Lambda} x_{q_p(i)-1} + \frac{1}{\Lambda^2} x_{i-1}, & i \ge 1,\ p(i) = 0, \\[2pt]
+    \frac{1}{R+\gamma} x_{q_p(i)-1} + \frac{R}{R+\gamma} x_{p(i)} + \frac{\gamma}{R+\gamma} x_{i-1}, & i \ge 1,\ p(i) \ge 1.
+  \end{cases} \label{eq:mC}
+\end{align}
+
+\begin{theorem}[Main Theorem 4; \id{mainTheorem4Spec}]\label{thm:main4}
+The Catalan spectral matrices $B_p$ and $C_p$ obey three universal structural bounds:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \textbf{Universal tree-depth bounds:} For every $m \ge 1$ and $p \in \Tcal_m$ with $L \coloneqq \depth_p(m-1)$,
+  \[
+    \rho(B_p) \;\le\; 4\cos^2\!\left(\frac{\pi}{L+3}\right)
+    \qquad\text{and}\qquad
+    1 + \rho(C_p) \;\le\; 4\cos^2\!\left(\frac{\pi}{L+4}\right).
+  \]
+  \item \textbf{Unsigned nonnegative 3-term elimination:} For every $m \ge 2$ and $p \in \Tcal_m$, $M_p^{(B)}(R)$ and $M_p^{(C)}(R)$ have nonnegative entries for all $R > 1$. The positive monotone Perron eigenvector $x$ of $B_p$ satisfies $M_p^{(B)}(\rho(B_p)) x \ge x$ and $1 \le \rho(M_p^{(B)}(\rho(B_p)))$; likewise, the positive block-monotone Perron eigenvector $w = (x, h)$ of $C_p$ satisfies $M_p^{(C)}(1 + \rho(C_p)) x \ge x$ and $1 \le \rho(M_p^{(C)}(1 + \rho(C_p)))$.
+  \item \textbf{Uniform constant-lag-$K$ spectral gap:} For all integers $m \ge 1$ and $K \ge 1$, the constant-lag-$K$ table $p_{m,K}(j) = \max(0, j - K)$ ($1 \le j < m$) belongs to $\Tcal_m$ and satisfies $4 - \rho(B_{p_{m,K}}) \ge \frac{1}{2} m^{-2/3}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof idea.} For~(a), tree depth is nondecreasing in $i$ and increases by at most $1$ under $i \mapsto q_p(i) - 1$; evaluating exact trigonometric recurrences along $\depth_p$ yields positive Collatz--Wielandt super-eigenvectors for both $B_p$ and $C_p$. For~(b), subtracting the ancestor-sum equation at $p(i)$ from $i$ eliminates the entire ancestor sum into $x_{i-1}$ and introduces $-x_{q_p(p(i))-1}$, which is bounded below by $-x_i$ because $q_p(p(i)) > i$ and $x$ is monotone---removing every negative entry. For~(c), balancing the exponential CW bound $\rho(B_{p_{m,K}}) \le 4 - 1/K$ (via $w_j = 2^{j/K}$) against~(a) with $L \le m/K + 1$ at $K = 2m^{2/3}$ yields $\ge \frac{1}{2}m^{-2/3}$.
+
+\textbf{Proof of~(a):} Because $p$ is nondecreasing, strong induction shows $\depth_p$ is nondecreasing on $\{0, \dots, m-1\}$, so $\depth_p(i) \le L \coloneqq \depth_p(m-1)$ for all $i < m$. Moreover, $p(q_p(i) - 1) \le i$ by definition of $q_p(i)$, giving $\depth_p(q_p(i) - 1) \le \min(\depth_p(i) + 1, L)$ (\id{catalanDepth\_q\_le}). For any $\theta, c \in \R$ and $d \in \N$, the product-to-sum identities give
+\begin{align}
+  4\cos^2\!\theta\,(2\cos\theta)^d\sin((d{+}c)\theta) + (2\cos\theta)^{d+2}\sin((d{+}c{+}2)\theta)
+  &= 4\cos^2\!\theta\,(2\cos\theta)^{d+1}\sin((d{+}c{+}1)\theta), \label{eq:trig-rec} \\
+  (2\cos\theta)^{d+1}\sin((d{+}c{+}1)\theta) - (2\cos\theta)^d\sin((d{+}c)\theta)
+  &= (2\cos\theta)^d\sin((d{+}c{+}2)\theta). \label{eq:trig-diff}
+\end{align}
+
+\emph{Bound for $B_p$ (\id{bMatrix\_tree\_depth\_bound}):} Set $\theta \coloneqq \frac{\pi}{L+3} \in (0, \frac{\pi}{3}]$, $R \coloneqq 4\cos^2\theta > 0$, and $v(d) \coloneqq (2\cos\theta)^d \sin((d+1)\theta)$. For $0 \le d \le L$, $v(d) > 0$, and by~\eqref{eq:trig-diff} with $c = 1$, $v(d+1) - v(d) = (2\cos\theta)^d\sin((d+3)\theta) \ge 0$ with $v(L+1) = v(L)$ (since $(L+3)\theta = \pi$). By induction on $d$ using~\eqref{eq:trig-rec} ($c = 1$), $\sum_{r=0}^{d-1} v(r+1) + v(d+1) = R v(d)$ for every $d \in \N$. Define $w_i \coloneqq v(\depth_p(i)) > 0$. By strong induction along $c \mapsto p(c)$, using $\depth_p(c-1) \le \depth_p(c) = \depth_p(p(c)) + 1$ and monotonicity of $v$, the ancestor sum obeys $\sum_{c \in \mathrm{anc}_p(i)} w_{c-1} \le \sum_{r=0}^{\depth_p(i)-1} v(r+1)$. Combining with $w_{q_p(i)-1} \le v(\depth_p(i)+1)$ (using $v(L+1) = v(L)$ when $\depth_p(i) = L$) yields $(B_p w)_i \le R w_i$ for all $i < m$, so $\rho(B_p) \le 4\cos^2(\frac{\pi}{L+3})$.
+
+\emph{Bound for $C_p$ (\id{cMatrix\_tree\_depth\_bound}):} Set $\theta \coloneqq \frac{\pi}{L+4} \in (0, \frac{\pi}{4}]$, $R \coloneqq 4\cos^2\theta \ge 2$, $\Lambda \coloneqq R - 1 \ge 1$, and $U(d) \coloneqq (2\cos\theta)^d\sin((d+2)\theta)$. By~\eqref{eq:trig-diff} with $c = 2$, $U$ is positive and nondecreasing on $0 \le d \le L+1$ with $U(L+1) = U(L)$, and~\eqref{eq:trig-rec} ($c = 2$) gives $\sum_{r=0}^{d-1} U(r) + U(d+1) = \Lambda U(d)$ for all $d \in \N$. Define $w \in \R_{>0}^{2m-1}$ by $w_r \coloneqq U(\depth_p(r))$ for $0 \le r < m$ and $w_{m+j-1} \coloneqq U(\depth_p(j) - 1)$ for $1 \le j < m$. Then the ancestor sum equals $\sum_{r=0}^{\depth_p(c)-1} U(r)$ \emph{identically} for every $c < m$. On every top row $r < m$, $(C_p w)_r = w_{q_p(r)-1} + \sum_{k=0}^{\depth_p(r)-1} U(k) \le U(\depth_p(r)+1) + \sum_{k=0}^{\depth_p(r)-1} U(k) = \Lambda w_r$; on every bottom row $m+j-1$ ($1 \le j < m$) with $d' = \depth_p(p(j)) = \depth_p(j) - 1$, $\depth_p(j-1) \le \depth_p(j) = d' + 1$ gives $(C_p w)_{m+j-1} \le U(d'+1) + \sum_{k=0}^{d'-1} U(k) = \Lambda U(d') = \Lambda w_{m+j-1}$. Thus $\rho(C_p) \le \Lambda = 4\cos^2(\frac{\pi}{L+4}) - 1$.
+
+\textbf{Proof of~(b):} Nonnegativity of $M_p^{(B)}(R)$ and $M_p^{(C)}(R)$ for $R > 1$ is immediate from~\eqref{eq:mB}--\eqref{eq:mC} since $R > 1$, $\Lambda = R - 1 > 0$, and $\gamma = 1/\Lambda > 0$. Note also that for any $1 \le i < m$, $p(i) < i$ implies $i < q_p(p(i))$ (\id{catalanQ\_parent\_gt}), so $i \le q_p(p(i)) - 1$.
+
+\emph{Elimination for $B_p$ (\id{mMatrixB\_elimination\_and\_radius}):} Let $x \in \R_{>0}^m$ be the strictly increasing Perron eigenvector of $B_p$ with $R = \rho(B_p) > 1$ (since $m \ge 2$, Lemma~\ref{lem:perron-b}(ii)). Writing $A_i = \sum_{c \in \mathrm{anc}_p(i)} x_{c-1}$, we have $R x_i = x_{q_p(i)-1} + A_i$ and $A_i = x_{i-1} + A_{p(i)}$ ($i \ge 1$). For $i = 0$ ($A_0 = 0$) and $p(i) = 0$ ($A_{p(i)} = 0$), $(M_p^{(B)}(R) x)_i = x_i$ holds with equality. When $p(i) \ge 1$, the Perron equation at $p(i)$ gives $A_{p(i)} = R x_{p(i)} - x_{q_p(p(i))-1} \le R x_{p(i)} - x_i$ (using $i \le q_p(p(i))-1$ and monotonicity of $x$). Substituting into $R x_i = x_{q_p(i)-1} + x_{i-1} + A_{p(i)}$ gives $(R + 1) x_i \le x_{q_p(i)-1} + R x_{p(i)} + x_{i-1}$, i.e.\ $x_i \le (M_p^{(B)}(R) x)_i$. By Collatz--Wielandt, $1 \le \rho(M_p^{(B)}(R))$.
+
+\emph{Elimination for $C_p$ (\id{mMatrixC\_elimination\_and\_radius}):} By the same primitive Collatz--Wielandt argument, $(C_p)^{3m} > 0$ (\id{cMatrix\_primitive}) yields a positive block-monotone Perron vector $w = (x, h) \in \R_{>0}^{2m-1}$ with $\Lambda = \rho(C_p) \ge 1$ and $R = 1 + \Lambda > 1$ (\id{cMatrix\_perron\_exists}). Writing $A_i = \sum_{c \in \mathrm{anc}_p(i)} h_{c-1}$, the top and bottom Perron equations read $\Lambda x_i = x_{q_p(i)-1} + A_i$ and $\Lambda h_{i-1} = x_{i-1} + A_{p(i)}$ ($i \ge 1$), with $A_i = h_{i-1} + A_{p(i)}$. For $i = 0$ and $p(i) = 0$, eliminating $h_{i-1} = x_{i-1}/\Lambda$ gives $(M_p^{(C)}(R) x)_i = x_i$ with equality. When $p(i) \ge 1$, multiplying $\Lambda x_i = x_{q_p(i)-1} + h_{i-1} + A_{p(i)}$ by $\Lambda$ and substituting $\Lambda h_{i-1} = x_{i-1} + A_{p(i)}$ gives $\Lambda^2 x_i = \Lambda x_{q_p(i)-1} + x_{i-1} + (\Lambda + 1) A_{p(i)}$. Since $A_{p(i)} = \Lambda x_{p(i)} - x_{q_p(p(i))-1} \le \Lambda x_{p(i)} - x_i$ by monotonicity of $x$, we obtain $(\Lambda^2 + \Lambda + 1) x_i \le \Lambda x_{q_p(i)-1} + (\Lambda + 1)\Lambda x_{p(i)} + x_{i-1}$; dividing by $\Lambda(\Lambda + 1 + 1/\Lambda) = \Lambda(R + \gamma)$ yields $x_i \le (M_p^{(C)}(R) x)_i$, hence $1 \le \rho(M_p^{(C)}(R))$.
+
+\textbf{Proof of~(c):} Fix $m, K \ge 1$. Clearly $p_{m,K} \in \Tcal_m$, $q_{p_{m,K}}(i) \le i + K + 1$, and $\depth_{p_{m,K}}(i) \le \lfloor (i + K - 1)/K \rfloor$. First, setting $r \coloneqq 2^{1/K} \ge 1$ and $w_j \coloneqq r^j > 0$, Bernoulli's inequality $(1 - \frac{1}{2K})^K \ge \frac{1}{2} = r^{-K}$ gives $r^{-1} \le 1 - \frac{1}{2K}$. Strong induction shows $\sum_{c \in \mathrm{anc}(i)} w_{c-1} \le 2 r^{-1} r^i$, while $w_{q(i)-1} \le r^{i+K} = 2 r^i$, so $(B_{p_{m,K}} w)_i \le (2 + 2 r^{-1}) w_i \le (4 - 1/K) w_i$, proving $\rho(B_{p_{m,K}}) \le 4 - 1/K$ (\id{constLagTable\_spectralRadius\_le\_exp}).
+
+Now set $x \coloneqq m^{1/3} \ge 1$. If $K \le 2 x^2$, then $4 - \rho(B_{p_{m,K}}) \ge 1/K \ge \frac{1}{2} x^{-2} = \frac{1}{2} m^{-2/3}$. If $K > 2 x^2$, invoke~(a) with $L = \depth_{p_{m,K}}(m-1)$ and $\theta = \frac{\pi}{L+3}$: then $4 - \rho(B_{p_{m,K}}) \ge 4\sin^2\theta$. When $m \le 8$, $x \le 2$ implies $m = x^3 \le 2x^2 < K$, so $L \le 1$, $\theta \ge \pi/4$, and $4\sin^2\theta \ge 2 > \frac{1}{2} m^{-2/3}$. When $m \ge 9$, $x > 2$ and $L \le m/K + 1 < x/2 + 1$, so $L + 3 < \frac{5}{2}x$. Thus $\theta \in (\frac{3}{(5/2)x}, \frac{\pi}{3}]$, where $\sin\theta \ge \theta/2$, giving $4\sin^2\theta \ge \theta^2 > (\frac{6}{5x})^2 = \frac{36}{25} m^{-2/3} > \frac{1}{2} m^{-2/3}$ (\id{constLagTable\_spectral\_gap}).
+\end{proof}
+
+\section{Formal Verification Architecture, Exact Cross-Checks, and Open Boundaries}\label{sec:verification}
+
+\subsection{Lean~4.36.0 kernel architecture and fail-closed audit}\label{subsec:lean}
+
+Every theorem in Sections~\ref{sec:prelim}--\ref{sec:main4} is machine-checked in Lean~4.36.0~\cite{demoura2021} against pinned Mathlib4~\cite{mathlib2020} (\id{v4.36.0}, commit \id{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}) across 13 strictly acyclic modules (14,030 lines, 756,234 bytes, max 1,757 lines/module, 333 source theorems, 367 non-internal kernel theorems, 2,041 total kernel declarations) plus the 24-line zero-declaration thin root barrel \id{MultislopeSki.lean} (14,054 total lines across 14 exported \id{.lean} files; Figure~\ref{fig:dag}).
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Proof-free human-auditable specification:} \id{MultislopeSki/Statement.lean} (627 lines, 5 explicit \id{Mathlib.*} imports, 0 local imports, 0 user theorems/proofs) isolates every definition and top-level \id{: Prop} specification (\id{MainTheorem1Spec}--\id{MainTheorem4Spec} and \id{NonVacuitySpec}), mapped one-to-one against~\cite{meng2026} in \id{REVIEW\_GUIDE.md}.
+  \item \textbf{Concrete non-vacuity (\id{NonVacuitySpec}, \id{NonVacuity.lean}):} Five kernel witnesses rule out \id{sInf}/\id{sSup} collapse across every model component: \id{NV1} (\id{classicalSkiInst}, $\OPT(2) = 1$, $1 < v_2^{\mathrm{rand}} < 2$); \id{NV2} (\id{univ12}, $\OB^{\mathrm{rand}}(\{1,2\}) = 4/3 > 1$); \id{NV3} (\id{univNonGeom3}, $\OB^{\mathrm{rand}}(\{1, \frac{12}{5}, \frac{102}{25}\}) = \frac{102}{67}$); \id{NV4} (\id{tableWitness7} and \id{cwVec7}, $21/8 < \rho(B_{p_7})$); and \id{NV5} (\id{constLagTable 3 3}, depth $1$, $\rho \le 2$).
+  \item \textbf{Fail-closed multi-tier audit (\id{scripts/check\_axioms.lean}, \id{scripts/specification\_checks.lean}, \id{leanchecker}):}
+  Tier~0 independently imports \id{MultislopeSki.Statement} via \id{Lean.importModules} (\id{trustLevel := 0}, \id{loadExts := false}), confirming 7 direct \id{Init}/\id{Std}/\id{Mathlib} imports (5 explicit \id{Mathlib.*} plus implicit prelude modules), 3,732 transitive external modules, 0 own-package modules, 0 user theorems, and 0 custom axioms. Tier~1a verifies 28 computable real/specification definitions (\id{isNoncomputable} and \id{isUnsafe} both false) inside \id{[propext, Classical.choice, Quot.sound]}; Tier~1b verifies 18 pure \id{Nat}/\id{List}/\id{Bool} Catalan, tree-depth, and integer Collatz--Wielandt definitions strictly inside \id{[propext, Quot.sound]} (zero \id{Classical.choice}). Tier~2 audits 92 principal theorems across all 12 proof modules strictly inside \id{[propext, Classical.choice, Quot.sound]} with zero \id{sorry}, zero custom axioms, zero \id{native\_decide}, and zero \id{maxHeartbeats} overrides. Tier~3 strips comments and string literals across all 14 exported \id{.lean} files and rejects any \id{unsafe}, \id{implemented\_by}, \id{extern}, or \id{csimp} token or attribute. Companion \id{scripts/specification\_checks.lean} machine-checks 7 negative counterexamples and 4 worked examples, and CI runs required sequential \id{lake env leanchecker -v} kernel replay across all 13 declaration modules plus a fail-closed pure Python~3.12 stdlib audit of \id{formalization.yaml} (v0.4).
+\end{itemize}
+
+\subsection{Standalone pure-stdlib exact Python verification and AI disclosure}\label{subsec:python-ai}
+
+The companion verification suite (\id{verify/verify\_multislope\_ski.py}, \id{verify/test\_verify.py}, 7 pytest tests, $\approx 1.7\text{s}$) uses \emph{100\% Python~3.10+ standard library only} (zero external runtime dependencies), attaining exact zero error (\id{max\_abs\_error = "0"}) across all exact \id{fractions.Fraction} and integer certificate checks (Main Theorem~1 rational constant bounds for $1 \le n \le 250$, Main Theorem~2 DAG unit-flow and shortest-path duality for $n = 1, 2, 3$ including $\OB_2^{\mathrm{rand}} = 4/3$ and $\OB^{\mathrm{rand}}(U_{\mathrm{ng}}) = 102/67$, all 59 upper CW integer certificates for $n \le 6$ and 7 lower CW integer certificates for $n = 7..13$, Main Theorem~4 exact $M_p^{(B)}/M_p^{(C)}$ nonnegativity, all 5 non-vacuity witnesses, and exact SHA-256 checksums of all 14 exported \id{.lean} files), supplemented by auxiliary pure-stdlib \id{math} float diagnostics on 19 adversarial mixtures (including $n = 200, n_H = 0, L = 2000/35$) and 626 Catalan-table power-iteration checks ($m = 1..8$; all formal mathematical soundness rests solely on the Lean~4.36.0 kernel).
+
+\paragraph{Exploratory solver disclosure.}
+During preliminary hypothesis discovery (not shipped as proof evidence), heuristic diagnostics using \id{scipy.optimize.linprog}, \id{numpy}, and \id{sympy} were used to locate candidate rational DAG duals and integer Collatz--Wielandt vectors prior to formalization. No claim in this paper depends on any numerical solver.
+
+\paragraph{AI-assistance and methodology disclosure.}
+In the spirit of full scientific transparency, proof exploration, exact Python verification coding, Lean~4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection, soundness constraints, line-by-line auditing of \id{MultislopeSki/Statement.lean} against the rendered PDF of~\cite{meng2026}, prior-art attribution, and explicit preservation of open boundaries. All mathematical theorems are independently verified by the Lean~4.36.0 kernel from the standard axioms alone.
+
+\subsection{Explicitly preserved open boundaries}\label{subsec:open}
+
+Four problems from~\cite{meng2026} remain open and are explicitly not claimed:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Full Conjecture~7.1 and deterministic online-bidding conjecture:} Proving $4 - v_{n+1} \ge c n^{-2/3}$ and $4 - \OB_n \ge c n^{-2/3}$ over \emph{all} arbitrary unbounded-lag Catalan tables $p \in \Tcal_m$ remains open. Theorem~\ref{thm:main4} reduces this question to tables of tree depth $L = \Omega(m^{1/3})$ governed by the unsigned 3-term matrices $M_p^{(B)}, M_p^{(C)}$.
+  \item \textbf{Sharp asymptotic limiting constants of the randomized rate:} Determining the exact limits $\lim_{n \to \infty} n^{2/3}(e - v_{n+1}^{\mathrm{rand}})$ and $\lim_{n \to \infty} n^{2/3}(e - \OB_n^{\mathrm{rand}})$ beyond our explicit universal bounds $c_1 = 1/10000$ and $c_2 = 60$.
+  \item \textbf{Exact algebraic values for small $k, n \ge 3$:} Determining exact closed forms of $v_k^{\mathrm{rand}}$ ($k \ge 3$) and $\OB_n^{\mathrm{rand}}$ ($n \ge 3$) beyond $\OB_1^{\mathrm{rand}} = 1$, $\OB_2^{\mathrm{rand}} = 4/3$, $v_2^{\mathrm{rand}} = e/(e-1)$, and $\OB_3^{\mathrm{rand}} \ge 102/67$.
+  \item \textbf{Dynamic capital investment (\cite[\S7, p.~26]{meng2026}):} Closing the deterministic competitive ratio gap in $[4, 4 + 2\sqrt{2}]$ when convex options arrive dynamically over time.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{albers2003}
+S.~Albers.
+Online algorithms: a survey.
+\emph{Mathematical Programming}, 97(1--2):3--26, 2003.
+\texttt{doi:10.1007/s10107-003-0436-0}.
+
+\bibitem{albers2010}
+S.~Albers.
+Energy-efficient algorithms.
+\emph{Communications of the ACM}, 53(5):86--96, 2010.
+\texttt{doi:10.1145/1735223.1735245}.
+
+\bibitem{augustine2008}
+J.~Augustine, S.~Irani, and C.~Swamy.
+Optimal power-down strategies.
+\emph{SIAM Journal on Computing}, 37(5):1499--1516, 2008.
+\texttt{doi:10.1137/060655106}.
+
+\bibitem{azar1999}
+Y.~Azar, Y.~Bartal, E.~Feuerstein, A.~Fiat, S.~Leonardi, and A.~Ros\'en.
+On capital investment.
+\emph{Algorithmica}, 25(1):22--36, 1999.
+\texttt{doi:10.1007/PL00009273}.
+
+\bibitem{azar2017}
+Y.~Azar, I.~R.~Cohen, and A.~Roytman.
+Online lower bounds via duality.
+In \emph{Proceedings of the 28th Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2017)}, pages 1038--1050, 2017.
+\texttt{doi:10.1137/1.9781611974782.66}.
+
+\bibitem{baezayates1993}
+R.~A.~Baeza-Yates, J.~C.~Culberson, and G.~J.~E.~Rawlins.
+Searching in the plane.
+\emph{Information and Computation}, 106(2):234--252, 1993.
+\texttt{doi:10.1006/inco.1993.1054}.
+
+\bibitem{bamas2020}
+E.~Bamas, A.~Maggiori, and O.~Svensson.
+The primal-dual method for learning augmented algorithms.
+In \emph{Advances in Neural Information Processing Systems 33 (NeurIPS 2020)}, 2020.
+\texttt{arXiv:2010.11666}.
+
+\bibitem{berman1994}
+A.~Berman and R.~J.~Plemmons.
+\emph{Nonnegative Matrices in the Mathematical Sciences}.
+Classics in Applied Mathematics, Vol.~9, SIAM, 1994.
+\texttt{doi:10.1137/1.9781611971262}.
+
+\bibitem{borodin1998}
+A.~Borodin and R.~El-Yaniv.
+\emph{Online Computation and Competitive Analysis}.
+Cambridge University Press, 1998.
+
+\bibitem{buchbinder2009}
+N.~Buchbinder and J.~Naor.
+The design of competitive online algorithms via a primal-dual approach.
+\emph{Foundations and Trends in Theoretical Computer Science}, 3(2--3):93--263, 2009.
+\texttt{doi:10.1561/0400000024}.
+
+\bibitem{chrobak2008}
+M.~Chrobak, C.~Kenyon, J.~Noga, and N.~E.~Young.
+Incremental medians via online bidding.
+\emph{Algorithmica}, 50(4):455--478, 2008.
+\texttt{doi:10.1007/s00453-007-9005-x}.
+
+\bibitem{collatz1942}
+L.~Collatz.
+Einschlie\ss{}ungssatz f\"ur die charakteristischen Zahlen von Matrizen.
+\emph{Mathematische Zeitschrift}, 48:221--226, 1942.
+\texttt{doi:10.1007/BF01180013}.
+
+\bibitem{damaschke2003}
+P.~Damaschke.
+Nearly optimal strategies for special cases of on-line capital investment.
+\emph{Theoretical Computer Science}, 302(1--3):35--44, 2003.
+\texttt{doi:10.1016/S0304-3975(02)00727-2}.
+
+\bibitem{demaine2006}
+E.~D.~Demaine, S.~P.~Fekete, and S.~Gal.
+Online searching with turn cost.
+\emph{Theoretical Computer Science}, 361(2--3):342--355, 2006.
+\texttt{doi:10.1016/j.tcs.2006.05.018}.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich.
+The Lean~4 theorem prover and programming language.
+In \emph{Automated Deduction -- CADE 28}, LNCS 12699, pages 625--635, Springer, 2021.
+\texttt{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{fiat1998}
+A.~Fiat and G.~J.~Woeginger, editors.
+\emph{Online Algorithms: The State of the Art}.
+Lecture Notes in Computer Science, Vol.~1442, Springer, 1998.
+\texttt{doi:10.1007/BFb0029561}.
+
+\bibitem{fleischer2001}
+R.~Fleischer.
+On the Bahncard problem.
+\emph{Theoretical Computer Science}, 268(1):161--174, 2001.
+\texttt{doi:10.1016/S0304-3975(00)00266-8}.
+
+\bibitem{frobenius1912}
+G.~Frobenius.
+Ueber Matrizen aus nicht negativen Elementen.
+\emph{Sitzungsberichte der K\"oniglich Preu\ss{}ischen Akademie der Wissenschaften}, pages 456--477, 1912.
+
+\bibitem{fujiwara2016}
+H.~Fujiwara, T.~Kitano, and T.~Fujito.
+On the best possible competitive ratio for the multislope ski-rental problem.
+\emph{Journal of Combinatorial Optimization}, 31(2):463--490, 2016.
+\texttt{doi:10.1007/s10878-014-9762-9}.
+
+\bibitem{gal1980}
+S.~Gal.
+\emph{Search Games}.
+Academic Press, 1980.
+
+\bibitem{horn2013}
+R.~A.~Horn and C.~R.~Johnson.
+\emph{Matrix Analysis}.
+Second Edition, Cambridge University Press, 2013.
+\texttt{doi:10.1017/CBO9781139020411}.
+
+\bibitem{irani2003}
+S.~Irani, S.~K.~Shukla, and R.~K.~Gupta.
+Online strategies for dynamic power management in systems with multiple power-saving states.
+\emph{ACM Transactions on Embedded Computing Systems}, 2(3):325--346, 2003.
+\texttt{doi:10.1145/860176.860180}.
+
+\bibitem{karlin1988}
+A.~R.~Karlin, M.~S.~Manasse, L.~Rudolph, and D.~D.~Sleator.
+Competitive snoopy caching.
+\emph{Algorithmica}, 3(1):79--119, 1988.
+\texttt{doi:10.1007/BF01762111}.
+
+\bibitem{karlin1994}
+A.~R.~Karlin, M.~S.~Manasse, L.~A.~McGeoch, and S.~Owicki.
+Competitive randomized algorithms for nonuniform problems.
+\emph{Algorithmica}, 11(6):542--571, 1994.
+\texttt{doi:10.1007/BF01189993}.
+
+\bibitem{levi2015}
+A.~Levi and B.~Patt-Shamir.
+Non-additive two-option ski rental.
+\emph{Theoretical Computer Science}, 584:42--52, 2015.
+\texttt{doi:10.1016/j.tcs.2015.01.038}.
+
+\bibitem{lotker2012}
+Z.~Lotker, B.~Patt-Shamir, and D.~Rawitz.
+Rent, lease, or buy: Randomized algorithms for multislope ski rental.
+\emph{SIAM Journal on Discrete Mathematics}, 26(2):718--736, 2012 (preliminary version in STACS 2008).
+\texttt{doi:10.1137/100794018}.
+
+\bibitem{mathlib2020}
+The mathlib Community.
+The Lean mathematical library.
+In \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, pages 367--381, ACM, 2020.
+\texttt{doi:10.1145/3372885.3373824}.
+
+\bibitem{meng2026}
+T.~Meng.
+Multislope ski rental: The deterministic ratio tends to 4, and how fast.
+\emph{arXiv preprint} \texttt{arXiv:2612.13287v1} \texttt{[cs.DS]}, December 2026.
+\texttt{doi:10.48550/arXiv.2612.13287}.
+
+\bibitem{perron1907}
+O.~Perron.
+Zur Theorie der Matrices.
+\emph{Mathematische Annalen}, 64:248--263, 1907.
+\texttt{doi:10.1007/BF01449896}.
+
+\bibitem{purohit2018}
+M.~Purohit, Z.~Svitkina, and R.~Kumar.
+Improving online algorithms via ML predictions.
+In \emph{Advances in Neural Information Processing Systems 31 (NeurIPS 2018)}, pages 9684--9693, 2018.
+
+\bibitem{stanley2015}
+R.~P.~Stanley.
+\emph{Catalan Numbers}.
+Cambridge University Press, 2015.
+\texttt{doi:10.1017/CBO9781139871495}.
+
+\bibitem{wielandt1950}
+H.~Wielandt.
+Unzerlegbare, nicht negative Matrizen.
+\emph{Mathematische Zeitschrift}, 52:642--648, 1950.
+\texttt{doi:10.1007/BF02230720}.
+
+\bibitem{yao1977}
+A.~C.-C.~Yao.
+Probabilistic computations: Toward a unified measure of complexity.
+In \emph{Proceedings of the 18th Annual IEEE Symposium on Foundations of Computer Science (FOCS 1977)}, pages 222--227, IEEE, 1977.
+\texttt{doi:10.1109/SFCS.1977.24}.
+
+\end{thebibliography}
+
+\end{document}

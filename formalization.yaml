@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "multislope-ski-rental"
+  description: "Lean 4.36.0 + Mathlib4 formalization resolving the Section 7 open problems of Tylor Meng (arXiv:2612.13287v1) on Multislope Ski Rental and Finite-Universe Online Bidding: exact two-sided randomized convergence rate c_1 n^{-2/3} <= e - v_{n+1}^{rand} <= e - OB_n^{rand} <= c_2 n^{-2/3} for all n >= 1 (c_1 = 1/10000, c_2 = 60, finite-support upper bound and Yao-minimax lower bound); exact randomized level-bidding characterization v_{n+1}^{rand} = W_n^{rand} = pd_{n+1}^{rand} (recovering classical v_2^{rand} = e/(e-1) and transferring to directed quasi-metric power-down) plus O(n^2) DAG unit-flow LP strong duality, OB_1^{rand} = 1, OB_2^{rand} = 4/3, OB^{rand}({1,2,4}) = 3/2, and strict non-geometric separation OB_3^{rand} >= OB^{rand}({1, 12/5, 102/25}) = 102/67 > 3/2; complete proof of Meng Section 7's unproved deterministic spectral theorem OB_n = max_{p in T_n} rho(B_p), strict monotonicity, lag-1 formula 1 + 2 cos(2 pi / (n + 3)), exact n <= 6 vs n >= 7 dichotomy via 59 + 7 integer Collatz-Wielandt certificates, and OB_13 > 3; and universal tree-depth bounds, unsigned nonnegative 3-term elimination matrices M_p^(B) and M_p^(C), and uniform (1/2) m^{-2/3} constant-lag spectral gap toward Conjecture 7.1."
+  authors: ["Yoon-Jong Lee"]
+  responsible_maintainers: ["Yoon-Jong Lee"]
+  license: "MIT"
+sources:
+  - title: "Multislope Ski Rental and Finite-Universe Online Bidding: Randomized Convergence Rate, Level-Bidding Characterization, and Spectral Structure"
+    authors: ["Yoon-Jong Lee"]
+    id: "doi:10.5281/zenodo.25092177"
+    type: "original-proof"
+    relationship: "formalizes"
+    note: "Primary formalization and companion self-contained manuscript (paper/Main.tex); archival Zenodo release v1.0.0 (Version DOI: 10.5281/zenodo.25092177; Concept DOI: 10.5281/zenodo.25092176; GitHub tag v1.0.0 at https://github.com/kpcpark/multislope-ski-rental/releases/tag/v1.0.0). All headline theorem specifications are isolated in proof-free MultislopeSki/Statement.lean (627 lines, 5 explicit Mathlib-only imports) and proved verbatim in MultislopeSki/Master.lean."
+    license: "MIT"
+  - title: "Multislope Ski Rental: The Deterministic Ratio Tends to 4, and How Fast"
+    authors: ["Tylor Meng"]
+    id: "arXiv:2612.13287v1"
+    type: "preprint"
+    location: "Sections 2-7 (Definitions 2.1, 2.7, 3.1, 5.1, 6.1, 6.4; Theorem 5.4; Corollary 3.7; Section 7 open problems on randomized rate/characterization, unproved deterministic OB_n spectral theorem, and Conjecture 7.1)"
+    relationship: "other"
+    note: "Formalizes the non-additive MSSR, directed power-down, finite-universe online bidding, level-bidding, and Catalan-table spectral models of arXiv:2612.13287v1, resolving the Section 7 randomized rate and level-bidding characterization open problems, proving the unproved Section 7 deterministic OB_n spectral theorem and n <= 6 vs n >= 7 dichotomy (with OB_13 > 3), and establishing universal tree-depth and unsigned 3-term elimination reductions toward Conjecture 7.1."
+    author_endorsement: "not-contacted"
+classification:
+  arxiv: ["cs.DS", "cs.DM", "math.CO"]
+  msc2020: ["68W27", "68W20", "90C05", "15B48", "05A15"]
+status:
+  scope: "Complete proof of all five headline specifications and master conjunction in MultislopeSki/Statement.lean (pinned Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, 13 acyclic declaration modules + thin root barrel, 0 sorry, 0 custom axioms, verified by scripts/check_axioms.lean, scripts/specification_checks.lean, and sequential lake env leanchecker -v)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "MultislopeSki.mainTheorem1Spec"
+      file: "MultislopeSki/Master.lean"
+      specification: "MultislopeSki.MainTheorem1Spec (MultislopeSki/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "MultislopeSki.mainTheorem2Spec"
+      file: "MultislopeSki/Master.lean"
+      specification: "MultislopeSki.MainTheorem2Spec (MultislopeSki/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "MultislopeSki.mainTheorem3Spec"
+      file: "MultislopeSki/Master.lean"
+      specification: "MultislopeSki.MainTheorem3Spec (MultislopeSki/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "MultislopeSki.mainTheorem4Spec"
+      file: "MultislopeSki/Master.lean"
+      specification: "MultislopeSki.MainTheorem4Spec (MultislopeSki/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "MultislopeSki.nonVacuitySpec"
+      file: "MultislopeSki/Master.lean"
+      specification: "MultislopeSki.NonVacuitySpec (MultislopeSki/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "MultislopeSki.multislopeSki_master"
+      file: "MultislopeSki/Master.lean"
+      specification: "Conjunction of MainTheorem1Spec through NonVacuitySpec (MultislopeSki/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "MultislopeSki.multislopeSki_randomized_rate_all"
+      file: "MultislopeSki/Master.lean"
+      specification: "Universal n >= 1 two-sided randomized Theta(n^{-2/3}) rate summary"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      framework: "Google Antigravity"
+      tool_setup: "Human-directed proof exploration, Lean 4.36.0 formalization, pure-stdlib exact Python verification, and manuscript drafting under human soundness and specification control."
+  notes: "The human author directed problem selection, soundness constraints, line-by-line auditing of MultislopeSki/Statement.lean against the rendered PDF of arXiv:2612.13287v1, prior-art attribution (separating Karlin-Manasse-McGeoch-Owicki 1994, Chrobak-Kenyon-Noga-Young 2008, Augustine-Irani-Swamy 2008, Lotker-Patt-Shamir-Rawitz 2008/2012, Fujiwara et al. 2016, Azar-Cohen-Roytman 2017, and Meng 2026), and explicit preservation of open boundaries."
+fidelity:
+  divergences: "MultislopeSki/Statement.lean matches arXiv:2612.13287v1 Sections 2-7 verbatim (non-additive MSSRInstance, general finite nondecreasing Schedule with piecewise-constant finite-sum algCost and zero MeasureTheory, finite-support randomized upper bounds and Yao-minimax lower bounds ruling out arbitrary Borel probability spaces, directed quasi-metric PowerDownInstance, OBUniverse, Meng Def. 5.1 lbStepsValid/lbCost, Catalan tables IsCatalanTable, matrices bMatrix/cMatrix/mMatrixB/mMatrixC, and Collatz-Wielandt spectralRadius). Transparent scope boundaries documented in REVIEW_GUIDE.md: (1) preliminary heuristic exploration used scipy.optimize.linprog, numpy, and sympy to discover candidate rational duals and CW vectors, and is not shipped as proof evidence; (2) four open boundaries (full Conjecture 7.1 over arbitrary unbounded-lag Catalan tables, sharp asymptotic constants of the randomized rate, exact algebraic values of v_k^{rand} and OB_n^{rand} for k,n >= 3 beyond OB_3^{rand} >= 102/67, and Dynamic Capital Investment on p. 26) are explicitly preserved."
+review:
+  status: "self-assessed"
+  reviewers: ["Yoon-Jong Lee"]
+  notes: "Self-assessed human specification review against arXiv:2612.13287v1 (REVIEW_GUIDE.md), automated fail-closed Tier 0/1a/1b/2/3 axiom and isolation checks (scripts/check_axioms.lean), machine-checked specification sanity checks (scripts/specification_checks.lean), sequential lake env leanchecker -v replay across all 13 declaration modules, and pure-stdlib exact Fraction/integer verification (verify/test_verify.py). Not externally peer-reviewed."
+alignment:
+  namespace: "MultislopeSki"
+  statement_file: "MultislopeSki/Statement.lean"
+  master_file: "MultislopeSki/Master.lean"
+  statements:
+    - source: "Meng arXiv:2612.13287v1 Section 7 randomized convergence rate (all n >= 1, c_1 = 1/10000, c_2 = 60, finite-support upper & Yao-minimax lower)"
+      lean: "MultislopeSki.MainTheorem1Spec / MultislopeSki.mainTheorem1Spec"
+      module: "MultislopeSki/Master.lean"
+      status: "proved"
+    - source: "Meng arXiv:2612.13287v1 Section 7 randomized level-bidding characterization (v_{n+1}^{rand} = W_n^{rand} = pd_{n+1}^{rand}), O(n^2) DAG LP duality, OB_2^{rand} = 4/3, OB_3^{rand} >= 102/67 > 3/2"
+      lean: "MultislopeSki.MainTheorem2Spec / MultislopeSki.mainTheorem2Spec"
+      module: "MultislopeSki/Master.lean"
+      status: "proved"
+    - source: "Meng arXiv:2612.13287v1 Section 7 unproved deterministic OB_n spectral theorem, lag-1 formula, exact n <= 6 vs n >= 7 dichotomy, and OB_13 > 3"
+      lean: "MultislopeSki.MainTheorem3Spec / MultislopeSki.mainTheorem3Spec"
+      module: "MultislopeSki/Master.lean"
+      status: "proved"
+    - source: "Universal tree-depth bounds for B_p and C_p, unsigned nonnegative 3-term elimination matrices M_p^(B)/M_p^(C), and uniform (1/2) m^{-2/3} constant-lag spectral gap toward Conjecture 7.1"
+      lean: "MultislopeSki.MainTheorem4Spec / MultislopeSki.mainTheorem4Spec"
+      module: "MultislopeSki/Master.lean"
+      status: "proved"
+    - source: "Concrete kernel-verified non-vacuity witnesses NV1-NV5 across all model components"
+      lean: "MultislopeSki.NonVacuitySpec / MultislopeSki.nonVacuitySpec"
+      module: "MultislopeSki/Master.lean"
+      status: "proved"
+    - source: "Master conjunction and universal n >= 1 randomized rate summary"
+      lean: "MultislopeSki.multislopeSki_master / MultislopeSki.multislopeSki_randomized_rate_all"
+      module: "MultislopeSki/Master.lean"
+      status: "proved"

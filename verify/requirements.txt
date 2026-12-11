@@ -1,0 +1,4 @@
+# Zero external runtime dependencies: verify_multislope_ski.py uses the Python 3.10+ standard library only
+# (exact fractions.Fraction and integer Collatz-Wielandt / DAG unit-flow arithmetic; max_abs_error == 0).
+# Optional test runner for verify/test_verify.py:
+pytest>=7.0
