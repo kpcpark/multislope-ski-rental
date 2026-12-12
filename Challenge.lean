@@ -7,10 +7,10 @@ public import Mathlib.Data.Fintype.BigOperators
 /-!
 # Palomar Challenge: Randomized Multislope Ski Rental & Finite-Universe Online Bidding
 
-Self-contained, Mathlib-only specification of the 9 purely original core randomized theorems of
+Self-contained, Mathlib-only specification of the 9 selected core randomized theorems developed in
 *Multislope Ski Rental and Finite-Universe Online Bidding: Randomized Convergence Rate,
 Level-Bidding Characterization, and Spectral Structure* (Yoon-Jong Lee, 2026; archival release
-`doi:10.5281/zenodo.25092177`), resolving the randomized Section 7 open problems of Tylor Meng
+`doi:10.5281/zenodo.25092177`), addressing the randomized Section 7 open problems of Tylor Meng
 (*Multislope Ski Rental: The Deterministic Ratio Tends to 4, and How Fast*, `arXiv:2612.13287v1`):
 
 1. **Exact Two-Sided Randomized `Θ(n^{-2/3})` Convergence Rate (`∀ n ≥ 1`):**
@@ -26,13 +26,16 @@ Level-Bidding Characterization, and Spectral Structure* (Yoon-Jong Lee, 2026; ar
    for directed quasi-metric power-down systems), and `obRandUniv_eq_dagLP_and_dual`
    (`OB^{rand}(U) = obDAGLPVal U = obDAGDualVal U` for every valid `n`-threshold universe `U`).
 
-Scope note: This `Challenge.lean` isolates 9 purely original universal (`∀ n ≥ 1`) randomized
-theorems in under 300 lines for direct human audit. The full repository
-(`MultislopeSki/Statement.lean` + `Master.lean`) additionally proves classical 2-option recovery
-`vRand 1 = wRand 1 = e / (e - 1)`, exact small-`n` online bidding benchmarks (`OB₁^{rand} = 1`,
-`OB₂^{rand} = 4/3`, `OB^{rand}({1, 2, 4}) = 3/2`, `OB₃^{rand} ≥ 102/67`), deterministic `OB_n`
-spectral characterizations (`n ≤ 6` vs `n ≥ 7`, `OB₁₃ > 3`), universal Catalan tree-depth /
-3-term elimination structure toward Conjecture 7.1, and non-vacuity witnesses `NV1–NV5`.
+Scope & priority note: This `Challenge.lean` isolates 9 universal (`∀ n ≥ 1`) randomized theorems
+developed in the accompanying work (under 300 lines for direct human audit); comprehensive priority
+relative to the wider literature outside the checked anchors (in particular for `pdRand_eq_vRand`
+and `obRandUniv_eq_dagLP_and_dual`) has not been established by an exhaustive literature search and
+is unknown. The full repository (`MultislopeSki/Statement.lean` + `Master.lean`) additionally proves
+classical 2-option recovery `vRand 1 = wRand 1 = e / (e - 1)`, exact small-`n` online bidding
+benchmarks (`OB₁^{rand} = 1`, `OB₂^{rand} = 4/3`, `OB^{rand}({1, 2, 4}) = 3/2`,
+`OB₃^{rand} ≥ 102/67`), deterministic `OB_n` spectral characterizations (`n ≤ 6` vs `n ≥ 7`,
+`OB₁₃ > 3`), universal Catalan tree-depth / 3-term elimination structure toward Conjecture 7.1, and
+non-vacuity witnesses `NV1–NV5`.
 -/
 
 @[expose] public section

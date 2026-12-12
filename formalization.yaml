@@ -5,9 +5,9 @@ project:
   description: >-
     Lean 4.36.0 + Mathlib4 formalization resolving the randomized Section 7 open problems of Tylor Meng
     (arXiv:2612.13287v1) on non-additive Multislope Ski Rental (MSSR), directed quasi-metric power-down
-    systems, randomized level-bidding, and finite-universe online bidding. The 9 purely original universal
-    (all n >= 1) declarations selected in comparator.json (isolated in Mathlib-only Challenge.lean, 295
-    lines, 3 explicit Mathlib imports) establish two focused result families: (1) exact two-sided
+    systems, randomized level-bidding, and finite-universe online bidding. The 9 selected universal
+    (all n >= 1) declarations in comparator.json (isolated in Mathlib-only Challenge.lean, 298
+    lines, 3 explicit Mathlib imports) were developed and proved in the accompanying work and establish two focused result families: (1) exact two-sided
     randomized convergence rate c_1 n^{-2/3} <= e - v_{n+1}^{rand} <= e - OB_n^{rand} <= c_2 n^{-2/3} for
     every n >= 1 with explicit rational constants c_1 = 1/10000 and c_2 = 60, proved via constructive
     finite-support schedules (Strategy 1 rounded M=1000-phase PhaseExp alone for 1 <= n <= 9, and a 50/50
@@ -38,13 +38,20 @@ sources:
     type: "original-proof"
     relationship: "other"
     note: >-
-      First presentation and Lean 4.36.0 formalization of the randomized convergence-rate, level-bidding,
-      directed power-down, and O(n^2) DAG LP duality results (companion manuscript paper/Main.tex and
-      archival Zenodo release v1.0.0, Version DOI 10.5281/zenodo.25092177, Concept DOI
-      10.5281/zenodo.25092176). All 9 compared declarations in comparator.json / Challenge.lean (295 lines,
-      Mathlib-only) are purely original universal (all n >= 1) theorems presented first here; no prior-work
-      baseline theorem is included in comparator.json. This palomar branch ports all Lean sources to Lean
-      4.36.0 module syntax without modifying the archival v1.0.0 release on main.
+      Accompanying manuscript (paper/Main.tex, archived verbatim in immutable Zenodo release v1.0.0,
+      Version DOI 10.5281/zenodo.25092177, Concept DOI 10.5281/zenodo.25092176) and Lean 4.36.0
+      formalization developing the 9 selected universal (all n >= 1) randomized declarations in
+      comparator.json / Challenge.lean (298 lines, Mathlib-only; classical baselines such as
+      v_2^{rand} = e/(e - 1) are kept outside comparator.json). The two randomized Section 7 questions
+      (convergence rate to e and randomized level-bidding equality v_{n+1}^{rand} = W_n^{rand}) were
+      explicitly posed as open in Meng (arXiv:2612.13287v1, Dec 2026) and compared against the named
+      classical anchors (Karlin et al. 1994; Chrobak et al. 2008; Augustine et al. 2008; Lotker et al.
+      2008/2012; Fujiwara et al. 2016; Azar et al. 2017). No exhaustive literature search across the
+      broader online-algorithms, power-down, or LP/network-flow literature was conducted to rule out
+      prior equivalent results—in particular for pdRand_eq_vRand and obRandUniv_eq_dagLP_and_dual—so
+      comprehensive priority relative to the wider literature outside the checked anchors is not claimed
+      and remains unknown. This palomar branch ports all Lean sources to Lean 4.36.0 module syntax
+      without modifying the archival v1.0.0 release on main.
     license: "MIT"
   - title: "Multislope Ski Rental: The Deterministic Ratio Tends to 4, and How Fast"
     authors: ["Tylor Meng"]
@@ -63,8 +70,8 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    Complete sorry-free proof of all 9 purely original compared declarations in comparator.json
-    (Challenge.lean, 295 lines, 3 explicit Mathlib-only imports; Solution.lean re-exporting MultislopeSki on
+    Complete sorry-free proof of all 9 selected compared declarations in comparator.json
+    (Challenge.lean, 298 lines, 3 explicit Mathlib-only imports; Solution.lean re-exporting MultislopeSki on
     Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, using only standard axioms
     propext, Classical.choice, and Quot.sound). The 9 compared theorems cover two focused result groups for
     all n >= 1: (1) two-sided randomized convergence rate c_1 n^{-2/3} <= e - v_{n+1}^{rand} <=
@@ -99,11 +106,13 @@ automation:
     proof evidence.
 fidelity:
   divergences: >-
-    Original resolution of the randomized Section 7 open problems of arXiv:2612.13287v1; all 9 compared
-    declarations in comparator.json are purely original universal (all n >= 1) theorems (the classical
-    k = 2 calibration vRand 1 = wRand 1 = e/(e - 1), small-n randomized OB benchmarks, deterministic OB_n
-    spectral theorems, and Conjecture 7.1 partial reductions remain in MultislopeSki/ outside
-    comparator.json). Explicit modeling and proof-account boundaries documented in README.md and
+    The 9 compared declarations in comparator.json were developed and proved in the accompanying work to
+    address the randomized Section 7 open problems of arXiv:2612.13287v1; no exhaustive search of the
+    wider online-algorithms, power-down, or LP/network-flow literature was conducted to establish global
+    priority—in particular for pdRand_eq_vRand and obRandUniv_eq_dagLP_and_dual—so priority relative to
+    the broader literature outside the checked anchors remains unknown (the classical k = 2 calibration
+    vRand 1 = wRand 1 = e/(e - 1), small-n randomized OB benchmarks, deterministic OB_n spectral
+    theorems, and Conjecture 7.1 partial reductions remain in MultislopeSki/ outside comparator.json). Explicit modeling and proof-account boundaries documented in README.md and
     REVIEW_GUIDE.md: (1) MSSRInstance n indexes k = n + 1 options by Fin (n + 1) (so vRand n denotes
     v_{n+1}^{rand} and pdRand n denotes pd_{n+1}^{rand}), whereas OBUniverse n indexes n positive
     thresholds by Fin n (so obRand n denotes OB_n^{rand} and wRand n denotes W_n^{rand}); (2) randomized
@@ -124,11 +133,13 @@ review:
   status: "self-assessed"
   reviewers: ["Yoon-Jong Lee"]
   notes: >-
-    Self-assessed human specification review against arXiv:2612.13287v1 (REVIEW_GUIDE.md), automated
-    fail-closed Tier 0/1a/1b/2/3 axiom and isolation checks (scripts/check_axioms.lean), machine-checked
-    specification sanity and negative-trap checks (scripts/specification_checks.lean), local and CI
-    Comparator verification across Lean, con-ron, and NanoDa, and pure-stdlib exact Fraction/integer
-    verification (verify/test_verify.py). Not externally peer-reviewed.
+    Self-assessed human specification review against arXiv:2612.13287v1 (REVIEW_GUIDE.md); across all
+    13 declaration modules, checked by Lean 4.36.0, fail-closed Tier 0/1a/1b/2/3 axiom and isolation
+    checks (scripts/check_axioms.lean), specification sanity checks (scripts/specification_checks.lean),
+    sequential lake env leanchecker -v replay, and pure-stdlib exact Fraction/integer verification
+    (verify/test_verify.py); the 9 selected declarations in comparator.json are additionally configured
+    for official Palomar Comparator verification across Lean, con-ron, and NanoDa via
+    .github/workflows/palomar-preflight.yml and Palomar Registry. Not externally peer-reviewed.
 alignment:
   namespace: "MultislopeSki"
   statements:

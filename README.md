@@ -3,14 +3,14 @@
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue)](lean-toolchain)
 [![Mathlib4 v4.36.0](https://img.shields.io/badge/Mathlib4-v4.36.0-informational)](lake-manifest.json)
 [![Kernel: 0 sorry | standard axioms](https://img.shields.io/badge/Kernel-0%20sorry%20%7C%20standard%20axioms-brightgreen)](scripts/check_axioms.lean)
-[![Palomar Challenge: 295 lines (Mathlib-only)](https://img.shields.io/badge/Palomar%20Challenge-295%20lines%20(Mathlib--only)-blueviolet)](Challenge.lean)
+[![Palomar Challenge: 298 lines (Mathlib-only)](https://img.shields.io/badge/Palomar%20Challenge-298%20lines%20(Mathlib--only)-blueviolet)](Challenge.lean)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25092176.svg)](https://doi.org/10.5281/zenodo.25092176)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > **Multislope Ski Rental and Finite-Universe Online Bidding: Randomized Convergence Rate, Level-Bidding Characterization, and Spectral Structure**
 > Yoon-Jong Lee (2026) — Resolving the randomized and deterministic Section 7 open problems of Tylor Meng, *Multislope Ski Rental: The Deterministic Ratio Tends to 4, and How Fast*, [`arXiv:2612.13287v1`](https://arxiv.org/abs/2612.13287) (`[cs.DS]`, 8 Dec 2026).
 
-- **Palomar Entry Surface (`palomar` branch):** [`Challenge.lean`](Challenge.lean) (`295` lines, `3` explicit Mathlib-only imports, `9` purely original universal `∀ n ≥ 1` compared theorems) · [`Solution.lean`](Solution.lean) · [`comparator.json`](comparator.json) · [`formalization.yaml`](formalization.yaml)
+- **Palomar Entry Surface (`palomar` branch):** [`Challenge.lean`](Challenge.lean) (`298` lines, `3` explicit Mathlib-only imports, `9` selected universal `∀ n ≥ 1` compared theorems) · [`Solution.lean`](Solution.lean) · [`comparator.json`](comparator.json) · [`formalization.yaml`](formalization.yaml)
 - **Full Repository Development:** `13` acyclic Lean 4.36.0 `module` files in [`MultislopeSki/`](MultislopeSki/) (`14,109` lines + `26`-line zero-declaration thin root barrel `MultislopeSki.lean` = `14,135` lines; `333` source / `367` kernel theorems; `0` `sorry`, `0` custom axioms, `0` `native_decide`, `0` `maxHeartbeats`), fail-closed audit scripts (`scripts/check_axioms.lean`, `scripts/specification_checks.lean`), pure-stdlib exact Python verification suite (`verify/`), and full manuscript ([`paper/Main.tex`](paper/Main.tex) / [`paper/Main.pdf`](paper/Main.pdf)).
 - **Archival Release (`main` / `v1.0.0`, preserved immutable):** Zenodo Concept DOI [`10.5281/zenodo.25092176`](https://doi.org/10.5281/zenodo.25092176) · Version DOI `v1.0.0` [`10.5281/zenodo.25092177`](https://doi.org/10.5281/zenodo.25092177).
 
@@ -30,7 +30,7 @@ These results are directly relevant to researchers in **online algorithms and da
 
 ## 2. Palomar Compared Theorems (`Challenge.lean` & `comparator.json`)
 
-To keep the trusted human-audit surface concise (`295` lines, `18,641` bytes, `3` explicit Mathlib-only imports) and strictly original, [`Challenge.lean`](Challenge.lean) and [`comparator.json`](comparator.json) expose **9 purely original universal (`∀ n ≥ 1`) randomized theorems** spanning two focused result groups, proved verbatim by [`Solution.lean`](Solution.lean):
+To keep the trusted human-audit surface concise (`298` lines, `18,907` bytes, `3` explicit Mathlib-only imports), [`Challenge.lean`](Challenge.lean) and [`comparator.json`](comparator.json) expose **9 selected universal (`∀ n ≥ 1`) randomized theorems** developed in the accompanying work across two focused result groups, proved verbatim by [`Solution.lean`](Solution.lean) (classical baselines such as `v_2^{rand} = e/(e - 1)` remain outside `comparator.json`):
 
 | # | Compared Declaration (`MultislopeSki.*`) | Exact Statement (`∀ n ≥ 1`) | Proving Module |
 | :-: | :--- | :--- | :--- |
@@ -57,6 +57,8 @@ To keep the trusted human-audit surface concise (`295` lines, `18,641` bytes, `3
   - `vRand_eq_wRand` pairs essential-hull level-bidding simulation (`cRandInst I ≤ wRandUniv U`) and universe-extension monotonicity (`wRand m ≤ wRand n`) with a scale-separated MSSR embedding (`wRandUniv U - ε ≤ cRandInst I`).
   - `pdRand_eq_vRand` reduces directed quasi-metric power-down instances to non-additive MSSR via round-trip buy costs `B_i = trans 0 i + trans i 0` and the triangle inequality `trans i k ≤ trans i j + trans j k`, and embeds any valid MSSR instance back as a directed power-down system.
   - `obRandUniv_eq_dagLP_and_dual` equates finite-support randomized bid lists with `O(n²)` forward-DAG unit flows via canonical path flows (`obDAGLPVal_le_obRandUniv`) and Markov random-walk path realization (`obRandUniv_le_obDAGLPVal`), and proves zero-gap strong duality `obDAGLPVal U = obDAGDualVal U` via `geometric_hahn_banach_closed_compact`.
+
+- **Literature & priority qualification:** The randomized `Θ(n^{-2/3})` convergence-rate and randomized level-bidding (`v_{n+1}^{rand} = W_n^{rand}`) questions were explicitly posed as open problems in Section 7 of Tylor Meng (`arXiv:2612.13287v1`, Dec 2026), and our comparisons separate those results from the named classical anchors (Karlin–Manasse–McGeoch–Owicki 1994; Chrobak–Kenyon–Noga–Young 2008; Augustine–Irani–Swamy 2008; Lotker–Patt-Shamir–Rawitz 2008/2012; Fujiwara et al. 2016; Azar–Cohen–Roytman 2017). No exhaustive literature search across the broader online-algorithms, power-down, or linear-programming / network-flow literature was conducted to rule out earlier equivalent formulations—in particular for the directed quasi-metric power-down equality (`pdRand_eq_vRand`) and the finite-universe forward-DAG unit-flow LP and duality theorem (`obRandUniv_eq_dagLP_and_dual`). Accordingly, all nine compared results are presented as developed and proved in the accompanying work, and comprehensive priority relative to the wider literature outside the checked anchors is not claimed and remains unknown.
 
 ---
 
@@ -94,9 +96,9 @@ The following four problems from `arXiv:2612.13287v1` remain **open** and are no
 
 ```text
 multislope-ski-rental/
-├── Challenge.lean                          # Palomar Mathlib-only Challenge (295L, 9 compared thms)
+├── Challenge.lean                          # Palomar Mathlib-only Challenge (298L, 9 compared thms)
 ├── Solution.lean                           # Palomar Solution re-exporting MultislopeSki (10L)
-├── comparator.json                         # Comparator config (9 purely original theorems, enable_nanoda)
+├── comparator.json                         # Comparator config (9 selected randomized theorems, enable_nanoda)
 ├── MultislopeSki.lean                      # Thin 0-declaration root barrel (26L)
 ├── MultislopeSki/                          # 13 acyclic Lean 4.36.0 module files (14,109L total)
 │   ├── Statement.lean                      # Proof-free Mathlib-only full spec (633L, 0 user thms)
@@ -132,7 +134,7 @@ multislope-ski-rental/
 
 ## AI-Assistance and Methodology Disclosure
 
-In the spirit of full scientific transparency, proof exploration, exact Python verification coding, Lean 4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection, soundness constraints, line-by-line auditing of formal specifications against the rendered PDF of `arXiv:2612.13287v1`, prior-art attribution, `Challenge.lean` selection, and explicit preservation of Lean-vs-prose and open-problem boundaries. All mathematical claims are independently machine-checked by the Lean 4.36.0 kernel (plus `con-ron` and `NanoDa` via Palomar Comparator) against pinned Mathlib4 `v4.36.0` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) without `sorry`, custom axioms, or compiler-override hooks.
+In the spirit of full scientific transparency, proof exploration, exact Python verification coding, Lean 4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection, soundness constraints, line-by-line auditing of formal specifications against the rendered PDF of `arXiv:2612.13287v1`, prior-art attribution, `Challenge.lean` selection, and explicit preservation of Lean-vs-prose and open-problem boundaries. The 9 selected declarations in [`comparator.json`](comparator.json) are independently checked by Palomar Comparator (including `con-ron` and `NanoDa` proof-export verification via `.github/workflows/palomar-preflight.yml` and Palomar Registry) against pinned Mathlib4 `v4.36.0` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) without `sorry`, custom axioms, or compiler-override hooks. The remaining repository theorems across all 13 declaration modules (outside `comparator.json`) are checked separately by the Lean 4.36.0 kernel, `scripts/check_axioms.lean`, `scripts/specification_checks.lean`, sequential `lake env leanchecker -v` `.olean` replay, and the standalone exact Python suite (`verify/test_verify.py`).
 
 ---
 
