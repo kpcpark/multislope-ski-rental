@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Matrix.Mul
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # Multislope Ski Rental and Finite-Universe Online Bidding:
@@ -87,6 +89,8 @@ is proved verbatim in `MultislopeSki/Master.lean`.
   `OB₁^{rand} = 1`, `OB₂^{rand} = 4/3`, `v₂^{rand} = e/(e-1)`, and `OB₃^{rand} ≥ 102/67`.
 - Dynamic capital investment (Section 7, p. 26) in `[4, 4 + 2√2]`.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -625,3 +629,5 @@ def NonVacuitySpec : Prop :=
     spectralRadius (bMatrix 3 (constLagTable 3 3)) ≤ 2)
 
 end MultislopeSki
+
+end

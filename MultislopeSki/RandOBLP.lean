@@ -1,10 +1,12 @@
-import MultislopeSki.RandUpper
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.RandUpper
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 7: Exact `O(n²)` DAG Unit-Flow LP & Small-`n` Values (`MultislopeSki/RandOBLP.lean`)
@@ -21,6 +23,8 @@ Proves Main Theorem 2 Part B:
    - `obRandUniv univGeom3 = 3 / 2` (`{1, 2, 4}`)
    - `obRandUniv univNonGeom3 = 102 / 67 > 3 / 2` (`{1, 12/5, 102/25}`) and `102 / 67 ≤ obRand 3`.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -1385,3 +1389,5 @@ theorem univNonGeom3_valid_and_eq :
   linarith
 
 end MultislopeSki
+
+end

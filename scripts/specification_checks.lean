@@ -1,4 +1,6 @@
-import MultislopeSki
+module
+
+public import MultislopeSki
 
 /-!
 # Standalone Specification Sanity & Edge-Case Checks (`scripts/specification_checks.lean`)
@@ -15,6 +17,8 @@ verifying:
    and `NV5` tree-depth witness `ρ(B_{p_{3,3}}) ≤ 2`.
 3. Direct compile-time locks matching every `: Prop` specification in `MultislopeSki/Statement.lean`.
 -/
+
+public section
 
 namespace MultislopeSki.SpecChecks
 
@@ -125,3 +129,5 @@ example :
 end MultislopeSki.SpecChecks
 
 #eval IO.println "SPECIFICATION_CHECKS_PASS"
+
+end

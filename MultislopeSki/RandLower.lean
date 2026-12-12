@@ -1,9 +1,11 @@
-import MultislopeSki.RandUpper
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.RandUpper
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 4: Randomized Lower Bound (`MultislopeSki/RandLower.lean`)
@@ -27,6 +29,8 @@ Proof architecture (zero `MeasureTheory`, zero `tsum`, zero canonical-subsequenc
 4. Unimodal Riemann upper bound on `W = ∑_{k < n} w_k` via MVT on `H`, yielding
    `Num / W ≥ e - 41 * n^{-2/3}` for `n ≥ 201` (with `19 * n^{-2/3}` headroom for `scaleSepInst`).
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -1183,3 +1187,5 @@ theorem obRand_ge_lower {n : ℕ} (hn : 1 ≤ n) :
   exact le_trans hU_ge (le_csSup (obRand_bddAbove hn) ⟨U, hU, rfl⟩)
 
 end MultislopeSki
+
+end

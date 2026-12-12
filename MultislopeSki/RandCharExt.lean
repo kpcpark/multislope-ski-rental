@@ -1,4 +1,6 @@
-import MultislopeSki.RandChar
+module
+
+public import MultislopeSki.RandChar
 
 /-!
 # MultislopeSki/RandCharExt.lean — Module 6: Classical Ski Rental & Power-Down Transfer
@@ -10,6 +12,8 @@ Companion leaf to `MultislopeSki/RandChar.lean`, completing Main Theorem 2 Part 
    `pdRand n = vRand n` for every `n ≥ 1` via round-trip MSSR reduction and directed
    star quasi-metric embedding.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -793,3 +797,5 @@ theorem pdRand_eq_vRand {n : ℕ} (hn : 1 ≤ n) : pdRand n = vRand n := by
       (le_csSup hBddP ⟨pdOfMSSR I, pdOfMSSR_valid hI, rfl⟩)
 
 end MultislopeSki
+
+end

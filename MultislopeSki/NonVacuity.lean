@@ -1,9 +1,11 @@
-import MultislopeSki.DetStructure
-import MultislopeSki.DetOBCerts
-import MultislopeSki.RandCharExt
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.DetStructure
+public import MultislopeSki.DetOBCerts
+public import MultislopeSki.RandCharExt
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 11: Concrete Non-Vacuity Witnesses (`MultislopeSki/NonVacuity.lean`)
@@ -19,6 +21,8 @@ quantification across every component of the model:
 - `NV5`: Constant-lag witness `constLagTable 3 3` (`IsCatalanTable 3`, `catalanDepth = 1`,
   `ρ(B_{p_{3,3}}) ≤ 2` via the universal tree-depth bound at `L = 1`).
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -145,3 +149,5 @@ theorem nonVacuity_proved : NonVacuitySpec :=
   ⟨nonVacuity_NV1, nonVacuity_NV2, nonVacuity_NV3, nonVacuity_NV4, nonVacuity_NV5⟩
 
 end MultislopeSki
+
+end

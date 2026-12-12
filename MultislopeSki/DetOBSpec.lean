@@ -1,10 +1,12 @@
-import MultislopeSki.RandOBLP
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Topology.Order.Compact
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.RandOBLP
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 8: Deterministic OB Spectral Theorem & Lag-1 Formula (`MultislopeSki/DetOBSpec.lean`)
@@ -26,6 +28,8 @@ online-bidding spectral theorem):
 The finite `n ≤ 6` (59 rational CW certs) vs `n ≥ 7` (7 integer CW certs, `OB₁₃ > 3`)
 dichotomy is proved in the companion leaf `MultislopeSki/DetOBCerts.lean`.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -1025,7 +1029,7 @@ theorem lag1_spectral_formula (m : ℕ) (hm : 1 ≤ m) :
       rw [hfin]; dsimp only [w, R]
       have hpi : ((m : ℝ) + 3) * θ = Real.pi := by dsimp only [θ]; exact mul_div_cancel₀ _ hm3_pos.ne'
       have hi_cast : (i.val : ℝ) = (m : ℝ) - 1 := by
-        rw [hieq]; exact Nat.cast_sub hm
+        rw [hieq, Nat.cast_sub hm, Nat.cast_one]
       have hsin1 : Real.sin ((i.val : ℝ) * θ) = Real.sin (4 * θ) := by
         have h1 : (i.val : ℝ) * θ = Real.pi - 4 * θ := by rw [hi_cast, ← hpi]; ring
         rw [h1, Real.sin_pi_sub]
@@ -1525,3 +1529,5 @@ lemma obDet_strictMono {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n) : obDet m < obDe
     rw [heq]; exact lt_trans (ih (by omega)) hlt
 
 end MultislopeSki
+
+end

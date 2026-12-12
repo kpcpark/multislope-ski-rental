@@ -1,8 +1,10 @@
-import MultislopeSki.Statement
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.Statement
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 1: Core Infrastructure (`MultislopeSki/Base.lean`)
@@ -17,6 +19,8 @@ Provides foundational lemmas for:
    and the universal target-schedule cost bound `algCost_targetSchedule_le` shared by both
    Strategy 1 and Strategy 2 in `RandS2.lean` and `RandUpper.lean`.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -1704,3 +1708,5 @@ theorem EssentialHull.algCost_targetSchedule_eq_opt_of_lt_L1 {n : ℕ} {I : MSSR
 
 end MultislopeSki
 
+
+end

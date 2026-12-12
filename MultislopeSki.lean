@@ -1,16 +1,18 @@
-import MultislopeSki.Statement
-import MultislopeSki.Base
-import MultislopeSki.RandS2
-import MultislopeSki.RandUpper
-import MultislopeSki.RandLower
-import MultislopeSki.RandChar
-import MultislopeSki.RandCharExt
-import MultislopeSki.RandOBLP
-import MultislopeSki.DetOBSpec
-import MultislopeSki.DetOBCerts
-import MultislopeSki.DetStructure
-import MultislopeSki.NonVacuity
-import MultislopeSki.Master
+module
+
+public import MultislopeSki.Statement
+public import MultislopeSki.Base
+public import MultislopeSki.RandS2
+public import MultislopeSki.RandUpper
+public import MultislopeSki.RandLower
+public import MultislopeSki.RandChar
+public import MultislopeSki.RandCharExt
+public import MultislopeSki.RandOBLP
+public import MultislopeSki.DetOBSpec
+public import MultislopeSki.DetOBCerts
+public import MultislopeSki.DetStructure
+public import MultislopeSki.NonVacuity
+public import MultislopeSki.Master
 
 /-!
 # MultislopeSki

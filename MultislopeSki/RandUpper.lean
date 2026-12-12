@@ -1,9 +1,11 @@
-import MultislopeSki.RandS2
-import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.RandS2
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 3: Randomized Upper Bound (`MultislopeSki/RandUpper.lean`)
@@ -26,6 +28,8 @@ Proof architecture (zero `MeasureTheory`, zero `tsum`, zero backward recursion):
 3. **50/50 Convex Mixture:** Balances Strategy 1 and Strategy 2 to beat `e - (1/10000) n^{-2/3}`
    uniformly at every `T > 0`.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -1356,3 +1360,5 @@ lemma obRand_bddAbove {n : ℕ} (hn : 1 ≤ n) :
 
 end MultislopeSki
 
+
+end

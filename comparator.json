@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "MultislopeSki.mainThm1_upper_pointwise",
+    "MultislopeSki.vRand_le_upper",
+    "MultislopeSki.obRand_le_vRand",
+    "MultislopeSki.mainThm1_lower_ob_yao",
+    "MultislopeSki.mainThm1_lower_mssr_yao",
+    "MultislopeSki.obRand_ge_lower",
+    "MultislopeSki.vRand_eq_wRand",
+    "MultislopeSki.pdRand_eq_vRand",
+    "MultislopeSki.obRandUniv_eq_dagLP_and_dual"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

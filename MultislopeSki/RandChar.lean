@@ -1,9 +1,11 @@
-import MultislopeSki.RandUpper
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.RandUpper
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 5: Randomized Level-Bidding Characterization & Power-Down Transfer (`MultislopeSki/RandChar.lean`)
@@ -21,6 +23,8 @@ competitive ratio admits a Theorem 5.4 characterization):
 Classical `vRand 1 = wRand 1 = e / (e - 1)` and general directed (quasi-metric) power-down transfer
 `pdRand n = vRand n` are proved in the companion leaf `MultislopeSki/RandCharExt.lean`.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -1755,3 +1759,5 @@ theorem vRand_eq_wRand {n : ℕ} (hn : 1 ≤ n) : vRand n = wRand n := by
     exact wRandUniv_le_vRand hn hU
 
 end MultislopeSki
+
+end

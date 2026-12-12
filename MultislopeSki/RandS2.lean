@@ -1,9 +1,11 @@
-import MultislopeSki.Base
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.Base
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 2: Strategy 2 Linear-`η` Renewal (`MultislopeSki/RandS2.lean`)
@@ -13,6 +15,8 @@ measure `Φ_B`, pure linear `η(u) = β/4 - β² Φ_B(u)`, forward micro-step re
 finite Abel summation, and Strategy 2's constructive bound (`≤ e + (1/4) β²` everywhere and
 `≤ e - (1/5) β²` on heavy levels `localCount H y > K`). Imported by `MultislopeSki/RandUpper.lean`.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -1417,3 +1421,5 @@ theorem strategy2_exists_and_bound {n : ℕ} {I : MSSRInstance n} (hI : I.Valid)
       exact ⟨le_trans hrand_tail htail_bd, fun hheavy => by omega⟩
 
 end MultislopeSki
+
+end

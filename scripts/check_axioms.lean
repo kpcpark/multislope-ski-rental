@@ -1,5 +1,7 @@
-import Lean
-import MultislopeSki
+module
+
+public import Lean
+public import MultislopeSki
 
 /-!
 Fail-closed `.olean` isolation, dual-tier axiom/computability, compiler-override, and
@@ -57,6 +59,8 @@ example :
   MultislopeSki.multislopeSki_master
 
 end StatementLocks
+
+meta section
 
 namespace AuditHelpers
 

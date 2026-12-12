@@ -1,10 +1,12 @@
-import MultislopeSki.DetOBSpec
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.DetOBSpec
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 10: Universal Deterministic Spectral Structure (`MultislopeSki/DetStructure.lean`)
@@ -23,6 +25,8 @@ structure toward Meng's Conjecture 7.1 (`arXiv:2612.13287v1`, §7, p. 25):
    constant-lag-`K` table `constLagTable m K` (`m ≥ 1, K ≥ 1`), combining the exponential CW bound
    `4 - ρ ≥ 1 / K` with the universal tree-depth bound.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -1362,7 +1366,8 @@ theorem constLagTable_spectral_gap (m K : ℕ) (hm : 1 ≤ m) (hK : 1 ≤ K) :
       have hθ_ge : Real.pi / 4 ≤ θ := by
         dsimp only [θ]
         apply div_le_div_of_nonneg_left Real.pi_pos.le hL3_pos
-        have : (L : ℝ) ≤ 1 := Nat.cast_le.2 hL_le1; linarith
+        have : (L : ℝ) ≤ 1 := by exact_mod_cast hL_le1
+        linarith
       have hθ_le : θ ≤ Real.pi / 2 := by
         dsimp only [θ]
         rw [div_le_div_iff₀ hL3_pos zero_lt_two]; nlinarith [Real.pi_pos]
@@ -1430,3 +1435,5 @@ theorem mainTheorem4_proved : MainTheorem4Spec :=
    constLagTable_spectral_gap⟩
 
 end MultislopeSki
+
+end

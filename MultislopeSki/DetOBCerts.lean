@@ -1,9 +1,11 @@
-import MultislopeSki.DetOBSpec
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import MultislopeSki.DetOBSpec
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Multislope Ski Rental and Online Bidding — Module 9: Deterministic OB Exact Dichotomy Certificates (`MultislopeSki/DetOBCerts.lean`)
@@ -18,6 +20,8 @@ Companion certificate leaf for Main Theorem 3:
 4. Strict failure `∀ n ≥ 7, 1 + 2 cos(2π / (n + 3)) < obDet n` and `3 < obDet 13` via 7 integer CW
    lower certificates (`n = 7..13`) and strict monotonicity of `obDet`.
 -/
+
+@[expose] public section
 
 namespace MultislopeSki
 
@@ -575,3 +579,5 @@ theorem mainTheorem3_proved : MainTheorem3Spec :=
    three_lt_obDet_thirteen⟩
 
 end MultislopeSki
+
+end
