@@ -71,12 +71,12 @@ def test_02_manifest_13_modules_and_statement_purity(report: dict[str, Any]) -> 
     lean = report["lean_static_audit"]
     assert lean["passed"] is True, lean["violations"]
     assert lean["module_count"] == 13
-    assert lean["total_lines"] == 14_030
-    assert lean["total_bytes"] == 756_234
-    assert lean["barrel_lines"] == EXPECTED_BARREL_LINES == 24
-    assert lean["barrel_bytes"] == EXPECTED_BARREL_BYTES == 874
+    assert lean["total_lines"] == 14_109
+    assert lean["total_bytes"] == 757_320
+    assert lean["barrel_lines"] == EXPECTED_BARREL_LINES == 26
+    assert lean["barrel_bytes"] == EXPECTED_BARREL_BYTES == 973
     assert lean["barrel_sha256"] == EXPECTED_BARREL_SHA256
-    assert lean["max_module_lines"] == 1_757
+    assert lean["max_module_lines"] == 1_763
     assert lean["total_src_theorems"] == 333
     assert lean["total_kernel_theorems"] == 367
     assert lean["total_non_internal_declarations"] == 600

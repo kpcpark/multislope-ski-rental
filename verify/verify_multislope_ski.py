@@ -25,11 +25,11 @@ from typing import Any, Callable, Iterator, Sequence
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_MATHLIB_REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 EXPECTED_MATHLIB_TAG = "v4.36.0"
-EXPECTED_BARREL_LINES = 24
-EXPECTED_BARREL_BYTES = 874
-EXPECTED_BARREL_SHA256 = "c4e84eeead970780d8c78168edec9e073b785f3f12b54ab3783009e248d69be2"
-EXPECTED_STATEMENT_SHA256 = "823d50930b8407c3a8e6f10b508cc445249410d80fb7a3ba69808a749f587e77"
-EXPECTED_MASTER_SHA256 = "351f2614828471d6b815788f48833f3a676bdda7befeb11f57cbfd83efeb95af"
+EXPECTED_BARREL_LINES = 26
+EXPECTED_BARREL_BYTES = 973
+EXPECTED_BARREL_SHA256 = "b7f8da7bddf6e0d3ff2eeff5dda406c6f5c15b39ccb39a183424b14f73981298"
+EXPECTED_STATEMENT_SHA256 = "125e0140203ebe760dc839fb56d877705540a1b4a810da6dd2c1ea84e24f89ad"
+EXPECTED_MASTER_SHA256 = "c38b6f37f51bedc49cf822fe9c1faf5928a0dfae2774cbad9d8d3e263c4dc976"
 FORBIDDEN_LEAN_KEYWORDS = (
     "sorry", "axiom", "native_decide", "admit", "unsafe", "partial", "implemented_by", "maxHeartbeats",
 )
@@ -77,19 +77,19 @@ class ModuleSpec:
 
 
 MODULE_MANIFEST: tuple[ModuleSpec, ...] = (
-    ModuleSpec("Statement", 627, 31759, "823d50930b8407c3a8e6f10b508cc445249410d80fb7a3ba69808a749f587e77", 0, 0, 146, 23, 220),
-    ModuleSpec("Base", 1706, 82336, "c5423079c4d9a872883c07e197601f1a30d066a0409dc338189adc3c1d3d15e3", 60, 79, 101, 101, 211),
-    ModuleSpec("RandS2", 1419, 83110, "c7edbfaa9de5b58eb010e3df019701c1e6325e32e8fca9dbe78c0920f0f98cf3", 34, 35, 44, 118, 166),
-    ModuleSpec("RandUpper", 1358, 77020, "e52f2416e7a37ebc3d8f9c33a767c60df41330ece0e1c6f6a285c028cfa947ba", 13, 14, 16, 68, 85),
-    ModuleSpec("RandLower", 1185, 70936, "0519a4a39cd660508eab606e8070887923e726963b216c4bec17eaf179375b8b", 22, 23, 28, 52, 80),
-    ModuleSpec("RandChar", 1757, 86907, "9b2cd5c4311bdbe0d9ac100dbcde9017c3cdc47a9be6d1903f9efbf4d33f357c", 40, 44, 51, 105, 183),
-    ModuleSpec("RandCharExt", 795, 44298, "0457b72c6f8e56c926735004941dc690f3e9dd66b2e6ec66be8fbaa2bcdc6f40", 20, 21, 23, 39, 72),
-    ModuleSpec("RandOBLP", 1387, 75986, "c477dda55eedd0522a958c1634c9ea74fc45625460ab678aa8fac80d95ab6ea5", 23, 25, 33, 118, 172),
-    ModuleSpec("DetOBSpec", 1527, 82031, "d12e70b4cf48c81d5eb57b9600f03103ae2f4e98fdf3c653ee1533a346c16512", 39, 41, 42, 287, 342),
-    ModuleSpec("DetOBCerts", 577, 29586, "0b17dad1a4dd784d89b5db941162cc34e3645374ec43f586f21f2c0bd05cae05", 32, 33, 62, 64, 135),
-    ModuleSpec("DetStructure", 1432, 78902, "b98c3773068204f02ca4058e0bb946a4fef99522a4f4c3eb533b03eff798d215", 36, 38, 40, 246, 292),
-    ModuleSpec("NonVacuity", 147, 7447, "f1f6f7839a14c9c02d49bc146bf4311d583f0d7a9e4cf2b02de1dd37e9c75c82", 7, 7, 7, 67, 76),
-    ModuleSpec("Master", 113, 5916, "351f2614828471d6b815788f48833f3a676bdda7befeb11f57cbfd83efeb95af", 7, 7, 7, 0, 7),
+    ModuleSpec("Statement", 633, 31833, "125e0140203ebe760dc839fb56d877705540a1b4a810da6dd2c1ea84e24f89ad", 0, 0, 146, 23, 220),
+    ModuleSpec("Base", 1712, 82410, "d421fe23343f928a898d985132fdaa35aeffc8bb456f7e3d81f99bad8cdf6336", 60, 79, 101, 101, 211),
+    ModuleSpec("RandS2", 1425, 83191, "13ea63ce255467984b5ec4ebec75888ea1bd4fbbec6bd1450d6eedd77be15341", 34, 35, 44, 118, 166),
+    ModuleSpec("RandUpper", 1364, 77101, "f64e6b98d229aeba166cccd0fd3823c2f411f531fbd58afa59b8da029d4bebf3", 13, 14, 16, 68, 85),
+    ModuleSpec("RandLower", 1191, 71017, "1fbb32b4ab8cdf40f71c5b2fd113206bb2155afd829d0b4f24f015ecd54648bc", 22, 23, 28, 52, 80),
+    ModuleSpec("RandChar", 1763, 86988, "f9cf27962d36528223cf09a7744d2c0025639d6d7423846e79875f483baa6c24", 40, 44, 51, 105, 183),
+    ModuleSpec("RandCharExt", 801, 44344, "143699c1d84f69ba313697dd2dcdea26682313667cf1273c37ad83dc6f4c1773", 20, 21, 23, 39, 72),
+    ModuleSpec("RandOBLP", 1393, 76074, "61a3686d028bd94a3144b933bc5c91f461b1cf42a31f1a744597da7e16cf2caf", 23, 25, 33, 118, 172),
+    ModuleSpec("DetOBSpec", 1533, 82127, "11dd9e739ca95546b18104abf7e59202a5dbfb81f47350afd6e5096365293102", 39, 41, 42, 287, 342),
+    ModuleSpec("DetOBCerts", 583, 29667, "333a68df1b047b6f3093d0beff5baf0335fbdf009f170afae95e79be744f7530", 32, 33, 62, 64, 135),
+    ModuleSpec("DetStructure", 1439, 79001, "254a88083a1904225cc36ff4985847fb41919f06431fbfa2f32632a914d90362", 36, 38, 40, 246, 292),
+    ModuleSpec("NonVacuity", 153, 7528, "bd3038db4b938edf506c52c3a3ae3b88e290199468149c4e3014f52f37620fe2", 7, 7, 7, 67, 76),
+    ModuleSpec("Master", 119, 6039, "c38b6f37f51bedc49cf822fe9c1faf5928a0dfae2774cbad9d8d3e263c4dc976", 7, 7, 7, 0, 7),
 )
 
 PRIMARY_SOURCE_SCOPE: dict[str, Any] = {
@@ -882,7 +882,11 @@ def audit_lean_sources_static(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
         code = _strip_lean_comments(text)
         sha16_map[spec.module] = sha[:16]
         src_thms = len(re.findall(r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\b", code, re.M))
-        imps = [ln.strip().split()[1] for ln in code.splitlines() if ln.strip().startswith("import ")]
+        imps = [
+            ln.strip().split()[-1]
+            for ln in code.splitlines()
+            if re.match(r"^(?:public\s+)?import\s+\S+", ln.strip())
+        ]
         bad_kw = [kw for kw in FORBIDDEN_LEAN_KEYWORDS if re.search(rf"\b{kw}\b", code)]
         if len(lines) != spec.lines:
             violations.append(f"{spec.rel_path}: lines {len(lines)} != {spec.lines}")
